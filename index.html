@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CN Lab</title>
+<style>body{background:#000;color:#fff;font-family:sans-serif;max-width:900px;margin:20px auto;padding:0 12px}pre{background:#000;color:#fff;border:1px solid #444;padding:12px;overflow-x:auto;border-radius:4px}</style></head><body>
+<h1>CN Lab</h1>
+<h2>1. Caesar Cipher</h2>
+<pre><code>text = input(&quot;Enter text: &quot;)
+key = int(input(&quot;Enter key: &quot;))
+
+print(&quot;1. Encryption&quot;)
+print(&quot;2. Decryption&quot;)
+ch = int(input(&quot;Enter choice: &quot;))
+
+result = &quot;&quot;
+
+if ch == 1:
+    shift = key
+elif ch == 2:
+    shift = -key
+else:
+    print(&quot;Invalid choice&quot;)
+    exit()
+
+for c in text:
+    if c.isupper():
+        result += chr((ord(c) - 65 + shift) % 26 + 65)
+    elif c.islower():
+        result += chr((ord(c) - 97 + shift) % 26 + 97)
+    else:
+        result += c
+
+print(&quot;Result:&quot;, result)</code></pre>
+<h2>2. Rail Fence Cipher</h2>
+<pre><code>text = input(&quot;Enter text: &quot;)
+key = int(input(&quot;Enter number of rails: &quot;))
+
+print(&quot;1. Encryption&quot;)
+print(&quot;2. Decryption&quot;)
+ch = int(input(&quot;Enter choice: &quot;))
+
+if key &lt; 2:
+    print(&quot;Key must be at least 2&quot;)
+    exit()
+
+if ch == 1:
+    rail = [&#x27;&#x27;] * key
+    row = 0
+    direction = 1
+
+    for c in text:
+        rail[row] += c
+
+        if row == 0:
+            direction = 1
+        elif row == key - 1:
+            direction = -1
+
+        row += direction
+
+    result = &#x27;&#x27;.join(rail)
+
+elif ch == 2:
+    pattern = []
+    row = 0
+    direction = 1
+
+    for i in range(len(text)):
+        pattern.append(row)
+
+        if row == 0:
+            direction = 1
+        elif row == key - 1:
+            direction = -1
+
+        row += direction
+
+    rail = []
+    pos = 0
+
+    for r in range(key):
+        count = pattern.count(r)
+        rail.append(list(text[pos:pos + count]))
+        pos += count
+
+    result = &quot;&quot;
+
+    for r in pattern:
+        result += rail[r].pop(0)
+
+else:
+    print(&quot;Invalid choice&quot;)
+    exit()
+
+print(&quot;Result:&quot;, result)</code></pre>
+<h2>3. Columnar Transposition Cipher</h2>
+<pre><code>text = input(&quot;Enter text: &quot;).replace(&quot; &quot;, &quot;&quot;)
+key = input(&quot;Enter key: &quot;)
+
+print(&quot;1. Encryption&quot;)
+print(&quot;2. Decryption&quot;)
+ch = int(input(&quot;Enter choice: &quot;))
+
+col = len(key)
+order = sorted(range(col), key=lambda x: key[x])
+
+if ch == 1:
+    row = (len(text) + col - 1) // col
+    text += &#x27;X&#x27; * (row * col - len(text))
+
+    matrix = [text[i:i+col] for i in range(0, len(text), col)]
+
+    result = &quot;&quot;
+
+    for k in order:
+        for i in range(row):
+            result += matrix[i][k]
+
+elif ch == 2:
+    row = len(text) // col
+    matrix = [[&#x27;&#x27;] * col for i in range(row)]
+
+    pos = 0
+
+    for k in order:
+        for i in range(row):
+            matrix[i][k] = text[pos]
+            pos += 1
+
+    result = &#x27;&#x27;.join(&#x27;&#x27;.join(r) for r in matrix)
+
+else:
+    print(&quot;Invalid choice&quot;)
+    exit()
+
+print(&quot;Result:&quot;, result)</code></pre>
+<h2>4. First Address, Last Address and Total Addresses from IP</h2>
+<pre><code>import ipaddress
+
+# Take IP address from user
+ip = input(&quot;Enter IP address with prefix: &quot;)
+
+# Calculate network
+net = ipaddress.ip_interface(ip).network
+
+# Find network address
+network = net.network_address
+
+# Find broadcast address
+broadcast = net.broadcast_address
+
+# Find first usable address
+first = network + 1
+
+# Find last usable address
+last = broadcast - 1
+
+# Find total number of addresses
+total = net.num_addresses
+
+# Display results
+print(&quot;\nNetwork Address:&quot;, network)
+print(&quot;First Address:&quot;, first)
+print(&quot;Last Address:&quot;, last)
+print(&quot;Broadcast Address:&quot;, broadcast)
+print(&quot;Total Number of Addresses:&quot;, total)
+print(&quot;Usable Host Addresses:&quot;, total - 2)</code></pre>
+<h2>5. Two Processes Interacting</h2>
+<pre><code>from multiprocessing import Process, Pipe
+
+def process1(conn):
+    msg = &quot;Hello from Process 1&quot;
+    conn.send(msg)
+    print(&quot;Process 1 sent:&quot;, msg)
+
+    reply = conn.recv()
+    print(&quot;Process 1 received:&quot;, reply)
+    conn.close()
+
+def process2(conn):
+    msg = conn.recv()
+    print(&quot;Process 2 received:&quot;, msg)
+
+    reply = &quot;Hello from Process 2&quot;
+    conn.send(reply)
+    print(&quot;Process 2 sent:&quot;, reply)
+    conn.close()
+
+if __name__ == &quot;__main__&quot;:
+    p1, p2 = Pipe()
+
+    a = Process(target=process1, args=(p1,))
+    b = Process(target=process2, args=(p2,))
+
+    a.start()
+    b.start()
+
+    a.join()
+    b.join()</code></pre>
+<h2>6. One Server, Multiple Clients</h2>
+<pre><code>Server:
+import socket
+import threading
+
+def client(conn, addr):
+    print(&quot;Connected:&quot;, addr)
+
+    while True:
+        msg = conn.recv(1024).decode()
+
+        if not msg:
+            break
+
+        print(&quot;Client:&quot;, msg)
+
+        reply = &quot;Message received by Server&quot;
+        conn.send(reply.encode())
+
+    conn.close()
+
+s = socket.socket()
+s.bind((&#x27;localhost&#x27;, 12345))
+s.listen(5)
+
+print(&quot;Server is waiting for clients...&quot;)
+
+while True:
+    conn, addr = s.accept()
+    t = threading.Thread(target=client, args=(conn, addr))
+    t.start()
+
+
+Client:
+import socket
+
+s = socket.socket()
+s.connect((&#x27;localhost&#x27;, 12345))
+
+while True:
+    msg = input(&quot;Enter message: &quot;)
+
+    if msg == &quot;exit&quot;:
+        break
+
+    s.send(msg.encode())
+
+    reply = s.recv(1024).decode()
+    print(&quot;Server:&quot;, reply)
+
+s.close()</code></pre>
+<h2>7. Client to Client Through Server</h2>
+<pre><code>Server:
+import socket
+import threading
+
+clients = []
+
+def handle_client(conn):
+    while True:
+        try:
+            msg = conn.recv(1024).decode()
+
+            if not msg:
+                break
+
+            print(&quot;Received:&quot;, msg)
+
+            for c in clients:
+                if c != conn:
+                    c.send(msg.encode())
+
+        except:
+            break
+
+    clients.remove(conn)
+    conn.close()
+
+s = socket.socket()
+s.bind((&#x27;localhost&#x27;, 12345))
+s.listen(5)
+
+print(&quot;Server waiting for clients...&quot;)
+
+while True:
+    conn, addr = s.accept()
+    clients.append(conn)
+
+    print(&quot;Connected:&quot;, addr)
+
+    t = threading.Thread(target=handle_client, args=(conn,))
+    t.start()
+
+
+Client:
+import socket
+import threading
+
+def receive():
+    while True:
+        try:
+            msg = s.recv(1024).decode()
+
+            if not msg:
+                break
+
+            print(&quot;\nOther Client:&quot;, msg)
+
+        except:
+            break
+
+s = socket.socket()
+s.connect((&#x27;localhost&#x27;, 12345))
+
+t = threading.Thread(target=receive)
+t.daemon = True
+t.start()
+
+while True:
+    msg = input(&quot;Enter message: &quot;)
+
+    if msg == &quot;exit&quot;:
+        break
+
+    s.send(msg.encode())
+
+s.close()</code></pre>
+<h2>8. Client to Client Through Server with Encryption/Decryption</h2>
+<pre><code>Server:
+
+import socket
+import threading
+
+clients = []
+
+def handle_client(conn):
+    while True:
+        try:
+            msg = conn.recv(1024).decode()
+
+            if not msg:
+                break
+
+            print(&quot;Encrypted message:&quot;, msg)
+
+            for c in clients:
+                if c != conn:
+                    c.send(msg.encode())
+
+        except:
+            break
+
+    clients.remove(conn)
+    conn.close()
+
+s = socket.socket()
+s.bind((&#x27;localhost&#x27;, 12345))
+s.listen(5)
+
+print(&quot;Server waiting for clients...&quot;)
+
+while True:
+    conn, addr = s.accept()
+    clients.append(conn)
+
+    t = threading.Thread(target=handle_client, args=(conn,))
+    t.start()
+
+Client:
+import socket
+import threading
+
+key = 3
+
+def encrypt(text):
+    result = &quot;&quot;
+
+    for c in text:
+        if c.isupper():
+            result += chr((ord(c)-65+key)%26+65)
+        elif c.islower():
+            result += chr((ord(c)-97+key)%26+97)
+        else:
+            result += c
+
+    return result
+
+def decrypt(text):
+    result = &quot;&quot;
+
+    for c in text:
+        if c.isupper():
+            result += chr((ord(c)-65-key)%26+65)
+        elif c.islower():
+            result += chr((ord(c)-97-key)%26+97)
+        else:
+            result += c
+
+    return result
+
+def receive():
+    while True:
+        try:
+            msg = s.recv(1024).decode()
+
+            if not msg:
+                break
+
+            print(&quot;\nEncrypted message:&quot;, msg)
+            print(&quot;Decrypted message:&quot;, decrypt(msg))
+
+        except:
+            break
+
+s = socket.socket()
+s.connect((&#x27;localhost&#x27;, 12345))
+
+t = threading.Thread(target=receive)
+t.daemon = True
+t.start()
+
+while True:
+    msg = input(&quot;Enter message: &quot;)
+
+    if msg == &quot;exit&quot;:
+        break
+
+    encrypted = encrypt(msg)
+    print(&quot;Encrypted message:&quot;, encrypted)
+
+    s.send(encrypted.encode())
+
+s.close()</code></pre>
+</body></html>
