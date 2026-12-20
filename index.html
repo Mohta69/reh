@@ -1,431 +1,544 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CN Lab</title>
-<style>body{background:#000;color:#fff;font-family:sans-serif;max-width:900px;margin:20px auto;padding:0 12px}pre{background:#000;color:#fff;border:1px solid #444;padding:12px;overflow-x:auto;border-radius:4px}</style></head><body>
-<h1>CN Lab</h1>
-<h2>1. Caesar Cipher</h2>
-<pre><code>text = input(&quot;Enter text: &quot;)
-key = int(input(&quot;Enter key: &quot;))
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML Lab Assignments</title>
+<style>
+body{background:#000;color:#fff;font-family:Arial,sans-serif;margin:0;padding:24px;max-width:1000px;margin:0 auto}
+h1{font-size:24px;margin:0 0 24px}
+section{border:1px solid #444;border-radius:8px;margin-bottom:28px;overflow:hidden}
+.head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #444}
+h2{font-size:17px;margin:0}
+.copy{background:none;border:1px solid #666;color:#fff;border-radius:6px;padding:6px 8px;cursor:pointer;display:flex}
+.copy:hover{background:#222}
+.i-check{display:none}
+.copy.done .i-copy{display:none}
+.copy.done .i-check{display:block}
+pre{margin:0;padding:16px;overflow-x:auto;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.5;color:#fff}
+</style>
+</head>
+<body>
+<h1>ML Lab Assignments</h1>
+<section>
+<div class="head"><h2>ASSIGNMENT 1 - Gradient Descent on Simple Functions</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
 
-print(&quot;1. Encryption&quot;)
-print(&quot;2. Decryption&quot;)
-ch = int(input(&quot;Enter choice: &quot;))
+print(&quot;\n===== ASSIGNMENT 1: Gradient Descent on Simple Functions =====&quot;)
 
-result = &quot;&quot;
 
-if ch == 1:
-    shift = key
-elif ch == 2:
-    shift = -key
-else:
-    print(&quot;Invalid choice&quot;)
-    exit()
+def run_gd(f, g, x0, eta, n):
+    x = x0
+    vals = [f(x)]
+    for _ in range(n):
+        x = x - eta * g(x)
+        vals.append(f(x))
+    return x, vals
 
-for c in text:
-    if c.isupper():
-        result += chr((ord(c) - 65 + shift) % 26 + 65)
-    elif c.islower():
-        result += chr((ord(c) - 97 + shift) % 26 + 97)
+
+f = lambda x: 3 * x ** 2 - 6 * x + 8
+g = lambda x: 6 * x - 6
+print(&quot;True minimum: x = 1, f(x) = 5&quot;)
+
+print(&quot;\nA1: 5 iterations from x0 = 0&quot;)
+for eta in (0.1, 0.01):
+    x, v = run_gd(f, g, 0, eta, 5)
+    print(&quot;eta =&quot;, eta, &quot;| x =&quot;, round(x, 5), &quot;| f(x) =&quot;, round(v[-1], 5))
+
+print(&quot;\nA2: iterations needed to reach minimum (tolerance 1e-6)&quot;)
+for eta in (0.1, 0.01):
+    x, v = run_gd(f, g, 0, eta, 5)
+    if abs(v[-1] - 5) &lt; 1e-6:
+        print(&quot;eta =&quot;, eta, &quot;reached minimum in 5 iterations&quot;)
     else:
-        result += c
+        x, k = 0, 0
+        while abs(f(x) - 5) &gt;= 1e-6 and k &lt; 100000:
+            x = x - eta * g(x)
+            k += 1
+        print(&quot;eta =&quot;, eta, &quot;not reached in 5 iterations, reaches in&quot;, k, &quot;iterations&quot;)
+
+print(&quot;\nA3-A5: eta = 0.01, 0.5, 1.0 for 150 iterations&quot;)
+etas = [0.01, 0.5, 1.0]
+conv = {}
+plt.figure(figsize=(14, 4))
+for i, eta in enumerate(etas):
+    x, v = run_gd(f, g, 0, eta, 150)
+    hit = [k for k, val in enumerate(v) if abs(val - 5) &lt; 1e-6]
+    conv[eta] = hit[0] if hit and abs(v[-1] - 5) &lt; 1e-6 else None
+    print(&quot;eta =&quot;, eta, &quot;| final x =&quot;, x, &quot;| final f(x) =&quot;, v[-1], &quot;| converged at iteration:&quot;, conv[eta])
+    plt.subplot(1, 3, i + 1)
+    plt.plot(v)
+    plt.yscale(&quot;log&quot;)
+    plt.title(&quot;eta = &quot; + str(eta))
+    plt.xlabel(&quot;Iteration&quot;)
+    plt.ylabel(&quot;f(x)&quot;)
+plt.tight_layout()
+plt.show()
+ok = {k: v for k, v in conv.items() if v is not None}
+if ok:
+    print(&quot;Fastest converging learning rate:&quot;, min(ok, key=ok.get))
+print(&quot;eta = 0.5 and 1.0 diverge because the step overshoots (stable only for eta &lt; 1/3)&quot;)
+
+print(&quot;\nB: f(x) = x^4 - 3x^3 + 2&quot;)
+fb = lambda x: x ** 4 - 3 * x ** 3 + 2
+gb = lambda x: 4 * x ** 3 - 9 * x ** 2
+for x0 in (-1, 2.5):
+    x, v = run_gd(fb, gb, x0, 0.01, 3000)
+    print(&quot;x0 =&quot;, x0, &quot;| final x =&quot;, round(x, 4), &quot;| f(x) =&quot;, round(v[-1], 4))
+print(&quot;x0 = 2.5 converges to the global minimum at x = 2.25&quot;)
+print(&quot;x0 = -1 creeps towards x = 0, a stationary point (saddle), not a minimum; gradient vanishes there&quot;)</code></pre>
+</section>
+<section>
+<div class="head"><h2>ASSIGNMENT 2 - Multiple Linear Regression using Gradient Descent</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_regression
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import StandardScaler
+
+print(&quot;\n===== ASSIGNMENT 2: Multiple Linear Regression using Gradient Descent =====&quot;)
+np.random.seed(42)
+
+
+def mse(y, p):
+    return np.mean((y - p) ** 2)
+
+
+def fit(X, y, eta=0.1, n=1000):
+    Xb = np.c_[np.ones(len(X)), X]
+    t = np.zeros(Xb.shape[1])
+    for _ in range(n):
+        t -= eta * Xb.T @ (Xb @ t - y) / len(y)
+    return t
+
+
+def pred(X, t):
+    return np.c_[np.ones(len(X)), X] @ t
+
+
+X, y = make_regression(n_samples=200, n_features=3, noise=10, random_state=42)
+
+fig, ax = plt.subplots(2, 4, figsize=(16, 7))
+for i in range(3):
+    ax[0, i].scatter(X[:, i], y, s=10)
+    ax[0, i].set_title(&quot;Feature &quot; + str(i + 1) + &quot; vs target&quot;)
+    ax[1, i].hist(X[:, i], bins=20)
+    ax[1, i].set_title(&quot;Feature &quot; + str(i + 1))
+ax[0, 3].axis(&quot;off&quot;)
+ax[1, 3].hist(y, bins=20)
+ax[1, 3].set_title(&quot;Target&quot;)
+plt.tight_layout()
+plt.show()
+
+Xn = StandardScaler().fit_transform(X)
+t = fit(Xn, y)
+print(&quot;Coefficients (theta0..theta3):&quot;, np.round(t, 4))
+print(&quot;MSE:&quot;, round(mse(y, pred(Xn, t)), 4))
+
+print(&quot;\nDifferent eta values&quot;)
+for eta in (0.001, 0.01, 0.1, 0.5):
+    t_e = fit(Xn, y, eta)
+    print(&quot;eta =&quot;, eta, &quot;| theta =&quot;, np.round(t_e, 4), &quot;| MSE =&quot;, round(mse(y, pred(Xn, t_e)), 4))
+
+print(&quot;\nDifferent data sizes&quot;)
+for n in (20, 50, 100, 500, 1000):
+    Xs, ys = make_regression(n_samples=n, n_features=3, noise=10, random_state=42)
+    Xs = StandardScaler().fit_transform(Xs)
+    t_n = fit(Xs, ys)
+    print(&quot;n =&quot;, n, &quot;| theta =&quot;, np.round(t_n, 4), &quot;| MSE =&quot;, round(mse(ys, pred(Xs, t_n)), 4))
+
+lr = LinearRegression().fit(Xn, y)
+print(&quot;\nsklearn intercept + coefficients:&quot;, np.round(np.r_[lr.intercept_, lr.coef_], 4))
+print(&quot;Gradient descent coefficients   :&quot;, np.round(t, 4))</code></pre>
+</section>
+<section>
+<div class="head"><h2>ASSIGNMENT 3 - Logistic Regression using Gradient Descent</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
 
-print(&quot;Result:&quot;, result)</code></pre>
-<h2>2. Rail Fence Cipher</h2>
-<pre><code>text = input(&quot;Enter text: &quot;)
-key = int(input(&quot;Enter number of rails: &quot;))
-
-print(&quot;1. Encryption&quot;)
-print(&quot;2. Decryption&quot;)
-ch = int(input(&quot;Enter choice: &quot;))
-
-if key &lt; 2:
-    print(&quot;Key must be at least 2&quot;)
-    exit()
-
-if ch == 1:
-    rail = [&#x27;&#x27;] * key
-    row = 0
-    direction = 1
-
-    for c in text:
-        rail[row] += c
-
-        if row == 0:
-            direction = 1
-        elif row == key - 1:
-            direction = -1
-
-        row += direction
-
-    result = &#x27;&#x27;.join(rail)
-
-elif ch == 2:
-    pattern = []
-    row = 0
-    direction = 1
-
-    for i in range(len(text)):
-        pattern.append(row)
-
-        if row == 0:
-            direction = 1
-        elif row == key - 1:
-            direction = -1
-
-        row += direction
-
-    rail = []
-    pos = 0
-
-    for r in range(key):
-        count = pattern.count(r)
-        rail.append(list(text[pos:pos + count]))
-        pos += count
-
-    result = &quot;&quot;
-
-    for r in pattern:
-        result += rail[r].pop(0)
-
-else:
-    print(&quot;Invalid choice&quot;)
-    exit()
-
-print(&quot;Result:&quot;, result)</code></pre>
-<h2>3. Columnar Transposition Cipher</h2>
-<pre><code>text = input(&quot;Enter text: &quot;).replace(&quot; &quot;, &quot;&quot;)
-key = input(&quot;Enter key: &quot;)
-
-print(&quot;1. Encryption&quot;)
-print(&quot;2. Decryption&quot;)
-ch = int(input(&quot;Enter choice: &quot;))
-
-col = len(key)
-order = sorted(range(col), key=lambda x: key[x])
-
-if ch == 1:
-    row = (len(text) + col - 1) // col
-    text += &#x27;X&#x27; * (row * col - len(text))
-
-    matrix = [text[i:i+col] for i in range(0, len(text), col)]
-
-    result = &quot;&quot;
-
-    for k in order:
-        for i in range(row):
-            result += matrix[i][k]
-
-elif ch == 2:
-    row = len(text) // col
-    matrix = [[&#x27;&#x27;] * col for i in range(row)]
-
-    pos = 0
-
-    for k in order:
-        for i in range(row):
-            matrix[i][k] = text[pos]
-            pos += 1
-
-    result = &#x27;&#x27;.join(&#x27;&#x27;.join(r) for r in matrix)
-
-else:
-    print(&quot;Invalid choice&quot;)
-    exit()
-
-print(&quot;Result:&quot;, result)</code></pre>
-<h2>4. First Address, Last Address and Total Addresses from IP</h2>
-<pre><code>import ipaddress
-
-# Take IP address from user
-ip = input(&quot;Enter IP address with prefix: &quot;)
-
-# Calculate network
-net = ipaddress.ip_interface(ip).network
-
-# Find network address
-network = net.network_address
-
-# Find broadcast address
-broadcast = net.broadcast_address
-
-# Find first usable address
-first = network + 1
-
-# Find last usable address
-last = broadcast - 1
-
-# Find total number of addresses
-total = net.num_addresses
-
-# Display results
-print(&quot;\nNetwork Address:&quot;, network)
-print(&quot;First Address:&quot;, first)
-print(&quot;Last Address:&quot;, last)
-print(&quot;Broadcast Address:&quot;, broadcast)
-print(&quot;Total Number of Addresses:&quot;, total)
-print(&quot;Usable Host Addresses:&quot;, total - 2)</code></pre>
-<h2>5. Two Processes Interacting</h2>
-<pre><code>from multiprocessing import Process, Pipe
-
-def process1(conn):
-    msg = &quot;Hello from Process 1&quot;
-    conn.send(msg)
-    print(&quot;Process 1 sent:&quot;, msg)
-
-    reply = conn.recv()
-    print(&quot;Process 1 received:&quot;, reply)
-    conn.close()
-
-def process2(conn):
-    msg = conn.recv()
-    print(&quot;Process 2 received:&quot;, msg)
-
-    reply = &quot;Hello from Process 2&quot;
-    conn.send(reply)
-    print(&quot;Process 2 sent:&quot;, reply)
-    conn.close()
-
-if __name__ == &quot;__main__&quot;:
-    p1, p2 = Pipe()
-
-    a = Process(target=process1, args=(p1,))
-    b = Process(target=process2, args=(p2,))
-
-    a.start()
-    b.start()
-
-    a.join()
-    b.join()</code></pre>
-<h2>6. One Server, Multiple Clients</h2>
-<pre><code>Server:
-import socket
-import threading
-
-def client(conn, addr):
-    print(&quot;Connected:&quot;, addr)
-
-    while True:
-        msg = conn.recv(1024).decode()
-
-        if not msg:
-            break
-
-        print(&quot;Client:&quot;, msg)
-
-        reply = &quot;Message received by Server&quot;
-        conn.send(reply.encode())
-
-    conn.close()
-
-s = socket.socket()
-s.bind((&#x27;localhost&#x27;, 12345))
-s.listen(5)
-
-print(&quot;Server is waiting for clients...&quot;)
-
-while True:
-    conn, addr = s.accept()
-    t = threading.Thread(target=client, args=(conn, addr))
-    t.start()
-
-
-Client:
-import socket
-
-s = socket.socket()
-s.connect((&#x27;localhost&#x27;, 12345))
-
-while True:
-    msg = input(&quot;Enter message: &quot;)
-
-    if msg == &quot;exit&quot;:
-        break
-
-    s.send(msg.encode())
-
-    reply = s.recv(1024).decode()
-    print(&quot;Server:&quot;, reply)
-
-s.close()</code></pre>
-<h2>7. Client to Client Through Server</h2>
-<pre><code>Server:
-import socket
-import threading
-
-clients = []
-
-def handle_client(conn):
-    while True:
-        try:
-            msg = conn.recv(1024).decode()
-
-            if not msg:
-                break
-
-            print(&quot;Received:&quot;, msg)
-
-            for c in clients:
-                if c != conn:
-                    c.send(msg.encode())
-
-        except:
-            break
-
-    clients.remove(conn)
-    conn.close()
-
-s = socket.socket()
-s.bind((&#x27;localhost&#x27;, 12345))
-s.listen(5)
-
-print(&quot;Server waiting for clients...&quot;)
-
-while True:
-    conn, addr = s.accept()
-    clients.append(conn)
-
-    print(&quot;Connected:&quot;, addr)
-
-    t = threading.Thread(target=handle_client, args=(conn,))
-    t.start()
-
-
-Client:
-import socket
-import threading
-
-def receive():
-    while True:
-        try:
-            msg = s.recv(1024).decode()
-
-            if not msg:
-                break
-
-            print(&quot;\nOther Client:&quot;, msg)
-
-        except:
-            break
-
-s = socket.socket()
-s.connect((&#x27;localhost&#x27;, 12345))
-
-t = threading.Thread(target=receive)
-t.daemon = True
-t.start()
-
-while True:
-    msg = input(&quot;Enter message: &quot;)
-
-    if msg == &quot;exit&quot;:
-        break
-
-    s.send(msg.encode())
-
-s.close()</code></pre>
-<h2>8. Client to Client Through Server with Encryption/Decryption</h2>
-<pre><code>Server:
-
-import socket
-import threading
-
-clients = []
-
-def handle_client(conn):
-    while True:
-        try:
-            msg = conn.recv(1024).decode()
-
-            if not msg:
-                break
-
-            print(&quot;Encrypted message:&quot;, msg)
-
-            for c in clients:
-                if c != conn:
-                    c.send(msg.encode())
-
-        except:
-            break
-
-    clients.remove(conn)
-    conn.close()
-
-s = socket.socket()
-s.bind((&#x27;localhost&#x27;, 12345))
-s.listen(5)
-
-print(&quot;Server waiting for clients...&quot;)
-
-while True:
-    conn, addr = s.accept()
-    clients.append(conn)
-
-    t = threading.Thread(target=handle_client, args=(conn,))
-    t.start()
-
-Client:
-import socket
-import threading
-
-key = 3
-
-def encrypt(text):
-    result = &quot;&quot;
-
-    for c in text:
-        if c.isupper():
-            result += chr((ord(c)-65+key)%26+65)
-        elif c.islower():
-            result += chr((ord(c)-97+key)%26+97)
-        else:
-            result += c
-
-    return result
-
-def decrypt(text):
-    result = &quot;&quot;
-
-    for c in text:
-        if c.isupper():
-            result += chr((ord(c)-65-key)%26+65)
-        elif c.islower():
-            result += chr((ord(c)-97-key)%26+97)
-        else:
-            result += c
-
-    return result
-
-def receive():
-    while True:
-        try:
-            msg = s.recv(1024).decode()
-
-            if not msg:
-                break
-
-            print(&quot;\nEncrypted message:&quot;, msg)
-            print(&quot;Decrypted message:&quot;, decrypt(msg))
-
-        except:
-            break
-
-s = socket.socket()
-s.connect((&#x27;localhost&#x27;, 12345))
-
-t = threading.Thread(target=receive)
-t.daemon = True
-t.start()
-
-while True:
-    msg = input(&quot;Enter message: &quot;)
-
-    if msg == &quot;exit&quot;:
-        break
-
-    encrypted = encrypt(msg)
-    print(&quot;Encrypted message:&quot;, encrypted)
-
-    s.send(encrypted.encode())
-
-s.close()</code></pre>
-</body></html>
+print(&quot;\n===== ASSIGNMENT 3: Logistic Regression using Gradient Descent =====&quot;)
+
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+
+def train(X, y, eta=0.1, n=2000):
+    Xb = np.c_[np.ones(len(X)), X]
+    t = np.zeros(Xb.shape[1])
+    for _ in range(n):
+        t -= eta * Xb.T @ (sigmoid(Xb @ t) - y) / len(y)
+    return t
+
+
+def predict(X, t):
+    return (sigmoid(np.c_[np.ones(len(X)), X] @ t) &gt;= 0.5).astype(int)
+
+
+X, y = make_classification(n_samples=1000, n_features=3, n_informative=3, n_redundant=0, n_classes=2, random_state=42)
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42)
+sc = StandardScaler().fit(Xtr)
+Xtr, Xte = sc.transform(Xtr), sc.transform(Xte)
+
+t = train(Xtr, ytr)
+print(&quot;Weights:&quot;, np.round(t, 4))
+print(&quot;Train accuracy:&quot;, round(accuracy_score(ytr, predict(Xtr, t)), 4))
+p = predict(Xte, t)
+print(&quot;Test accuracy :&quot;, round(accuracy_score(yte, p), 4))
+print(&quot;Test precision:&quot;, round(precision_score(yte, p), 4))
+print(&quot;Test recall   :&quot;, round(recall_score(yte, p), 4))
+print(&quot;Test F-score  :&quot;, round(f1_score(yte, p), 4))
+
+n = len(Xtr)
+sizes, scores = [], []
+for i in range(1, 11):
+    m = int(0.1 * i * n)
+    tm = train(Xtr[:m], ytr[:m])
+    sizes.append(m)
+    scores.append(f1_score(yte, predict(Xte, tm)))
+plt.plot(sizes, scores, marker=&quot;o&quot;)
+plt.xlabel(&quot;Training size (n)&quot;)
+plt.ylabel(&quot;F-score&quot;)
+plt.title(&quot;n vs F-score&quot;)
+plt.show()</code></pre>
+</section>
+<section>
+<div class="head"><h2>ASSIGNMENT 4 - Polynomial Regression using Gradient Descent</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+
+print(&quot;\n===== ASSIGNMENT 4: Polynomial Regression using Gradient Descent =====&quot;)
+np.random.seed(42)
+
+
+def mse(y, p):
+    return np.mean((y - p) ** 2)
+
+
+x = np.random.uniform(0, 2 * np.pi, 100)
+y = np.sin(x) + np.random.normal(0, 0.1, 100)
+xtr, xte, ytr, yte = train_test_split(x, y, test_size=0.2, random_state=42)
+
+plt.scatter(x, y, s=12)
+plt.xlabel(&quot;x&quot;)
+plt.ylabel(&quot;y&quot;)
+plt.title(&quot;Feature vs target&quot;)
+plt.show()
+
+lo, hi = xtr.min(), xtr.max()
+
+
+def norm(v):
+    return 2 * (v - lo) / (hi - lo) - 1
+
+
+def design(v, M):
+    return np.vander(norm(v), M + 1, increasing=True)
+
+
+def fit(v, y, M, eta=0.1, n=20000):
+    A = design(v, M)
+    t = np.zeros(M + 1)
+    for _ in range(n):
+        t -= eta * A.T @ (A @ t - y) / len(y)
+    return t
+
+
+models, tr_err, te_err = [], [], []
+for M in range(10):
+    t = fit(xtr, ytr, M)
+    models.append(t)
+    tr_err.append(mse(ytr, design(xtr, M) @ t))
+    te_err.append(mse(yte, design(xte, M) @ t))
+    print(&quot;M =&quot;, M, &quot;| coefficients =&quot;, np.round(t, 4))
+
+xs = np.linspace(0, 2 * np.pi, 200)
+plt.figure(figsize=(16, 6))
+for M in range(10):
+    plt.subplot(2, 5, M + 1)
+    plt.scatter(x, y, s=6)
+    plt.plot(xs, design(xs, M) @ models[M], color=&quot;red&quot;)
+    plt.title(&quot;M = &quot; + str(M))
+plt.tight_layout()
+plt.show()
+
+plt.plot(range(10), tr_err, marker=&quot;o&quot;, label=&quot;Train&quot;)
+plt.plot(range(10), te_err, marker=&quot;o&quot;, label=&quot;Test&quot;)
+plt.xlabel(&quot;Degree M&quot;)
+plt.ylabel(&quot;MSE&quot;)
+plt.legend()
+plt.show()
+
+print(&quot;\nM  | Train MSE | Test MSE&quot;)
+for M in range(10):
+    print(M, &quot;|&quot;, round(tr_err[M], 5), &quot;|&quot;, round(te_err[M], 5))
+print(&quot;Best model (lowest test MSE): M =&quot;, int(np.argmin(te_err)))
+print(&quot;Worst model (highest test MSE): M =&quot;, int(np.argmax(te_err)))</code></pre>
+</section>
+<section>
+<div class="head"><h2>ASSIGNMENT 5 - Simple Naive Bayes Classification (Categorical)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>import pandas as pd
+
+print(&quot;\n===== ASSIGNMENT 5: Simple Naive Bayes Classification (Categorical) =====&quot;)
+
+df = pd.DataFrame({
+    &quot;Attendance&quot;: [&quot;Low&quot;, &quot;Low&quot;, &quot;Medium&quot;, &quot;High&quot;, &quot;High&quot;, &quot;Medium&quot;, &quot;Low&quot;, &quot;Low&quot;],
+    &quot;Internal Marks&quot;: [&quot;Low&quot;, &quot;High&quot;, &quot;Low&quot;, &quot;Low&quot;, &quot;High&quot;, &quot;Low&quot;, &quot;High&quot;, &quot;Low&quot;],
+    &quot;Risk&quot;: [&quot;Yes&quot;, &quot;Yes&quot;, &quot;Yes&quot;, &quot;Yes&quot;, &quot;No&quot;, &quot;No&quot;, &quot;No&quot;, &quot;No&quot;],
+})
+test = {&quot;Attendance&quot;: &quot;Medium&quot;, &quot;Internal Marks&quot;: &quot;High&quot;}
+
+target = df.columns[-1]
+features = list(df.columns[:-1])
+classes = list(df[target].unique())
+print(&quot;Variables:&quot;, features)
+for f in features:
+    print(f, &quot;values:&quot;, list(df[f].unique()))
+print(&quot;Class variable:&quot;, target, &quot;| labels:&quot;, classes)
+
+priors = df[target].value_counts(normalize=True)
+scores = {}
+for c in classes:
+    print(&quot;\nClass:&quot;, c)
+    print(&quot;P(&quot; + c + &quot;) =&quot;, priors[c])
+    sub = df[df[target] == c]
+    score = priors[c]
+    for f in features:
+        probs = sub[f].value_counts(normalize=True)
+        for v in df[f].unique():
+            print(&quot;P(&quot; + f + &quot;=&quot; + v + &quot; | &quot; + c + &quot;) =&quot;, probs.get(v, 0))
+        score *= probs.get(test[f], 0)
+    scores[c] = score
+    print(&quot;Score for&quot;, c, &quot;=&quot;, score)
+
+print(&quot;\nTest instance:&quot;, test)
+print(&quot;Predicted class:&quot;, max(scores, key=scores.get))</code></pre>
+</section>
+<section>
+<div class="head"><h2>ASSIGNMENT 6 - Gaussian Naive Bayes Classification</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>import math
+import pandas as pd
+
+print(&quot;\n===== ASSIGNMENT 6: Gaussian Naive Bayes Classification =====&quot;)
+
+df = pd.DataFrame({
+    &quot;Study Hours&quot;: [2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 5.5, 6.0, 6.5, 7.0],
+    &quot;Attendance (%)&quot;: [60, 65, 68, 70, 72, 75, 80, 82, 85, 88],
+    &quot;Assignment Score&quot;: [45, 50, 52, 55, 58, 65, 70, 75, 78, 82],
+    &quot;Result&quot;: [&quot;Fail&quot;] * 4 + [&quot;Pass&quot;] * 6,
+})
+test = {&quot;Study Hours&quot;: 4.5, &quot;Attendance (%)&quot;: 74, &quot;Assignment Score&quot;: 62}
+
+target = df.columns[-1]
+features = list(df.columns[:-1])
+classes = list(df[target].unique())
+
+print(&quot;Identified Features:&quot;)
+for i, f in enumerate(features, 1):
+    print(str(i) + &quot;.&quot;, f)
+print(&quot;Class Labels:&quot;, classes)
+
+
+def gauss(x, m, v):
+    return 1 / math.sqrt(2 * math.pi * v) * math.exp(-((x - m) ** 2) / (2 * v))
+
+
+params, priors = {}, {}
+print(&quot;-&quot; * 50 + &quot;\nGaussian Parameters\n&quot; + &quot;-&quot; * 50)
+for c in classes:
+    sub = df[df[target] == c]
+    priors[c] = len(sub) / len(df)
+    print(&quot;Class:&quot;, c)
+    for f in features:
+        m, v = sub[f].mean(), sub[f].var(ddof=0)
+        params[(c, f)] = (m, v)
+        print(&quot; &quot;, f + &quot;:&quot;, &quot;Mean =&quot;, round(m, 4), &quot;| Variance =&quot;, round(v, 4))
+
+print(&quot;-&quot; * 50 + &quot;\nPrior Probabilities\n&quot; + &quot;-&quot; * 50)
+for c in classes:
+    print(&quot;P(&quot; + c + &quot;) =&quot;, priors[c])
+
+print(&quot;-&quot; * 50 + &quot;\nTest Instance\n&quot; + &quot;-&quot; * 50)
+for f in features:
+    print(f, &quot;=&quot;, test[f])
+
+print(&quot;-&quot; * 50 + &quot;\nLikelihoods and Class Scores\n&quot; + &quot;-&quot; * 50)
+scores = {}
+for c in classes:
+    print(&quot;Class:&quot;, c)
+    s = priors[c]
+    for f in features:
+        p = gauss(test[f], *params[(c, f)])
+        s *= p
+        print(&quot;  P(&quot; + f + &quot; | &quot; + c + &quot;) =&quot;, p)
+    scores[c] = s
+    print(&quot;  Naive Bayes Score =&quot;, s)
+print(&quot;-&quot; * 50)
+print(&quot;Predicted Class:&quot;, max(scores, key=scores.get))</code></pre>
+</section>
+<section>
+<div class="head"><h2>ASSIGNMENT 7 - Multinomial Naive Bayes for Text Classification</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>import re
+import pandas as pd
+from collections import Counter
+
+print(&quot;\n===== ASSIGNMENT 7: Multinomial Naive Bayes for Text Classification =====&quot;)
+
+data = [
+    (&quot;team wins match&quot;, &quot;Sports&quot;),
+    (&quot;team plays match&quot;, &quot;Sports&quot;),
+    (&quot;player wins game&quot;, &quot;Sports&quot;),
+    (&quot;government wins election&quot;, &quot;Politics&quot;),
+    (&quot;government passes law&quot;, &quot;Politics&quot;),
+    (&quot;election law policy&quot;, &quot;Politics&quot;),
+]
+test_text = &quot;team wins game&quot;
+stop = {&quot;a&quot;, &quot;an&quot;, &quot;the&quot;, &quot;is&quot;, &quot;are&quot;, &quot;of&quot;, &quot;and&quot;, &quot;to&quot;, &quot;in&quot;, &quot;on&quot;, &quot;for&quot;}
+
+
+def tokens(t):
+    return [w for w in re.findall(r&quot;[a-z]+&quot;, t.lower()) if w not in stop]
+
+
+classes = sorted(set(c for _, c in data))
+vocab = sorted(set(w for t, _ in data for w in tokens(t)))
+print(&quot;Class labels:&quot;, classes)
+print(&quot;Vocabulary:&quot;, vocab)
+
+priors, counts = {}, {}
+for c in classes:
+    docs = [t for t, k in data if k == c]
+    priors[c] = len(docs) / len(data)
+    counts[c] = Counter(w for t in docs for w in tokens(t))
+    print(&quot;P(&quot; + c + &quot;) =&quot;, priors[c])
+
+print(&quot;\nWord counts per class:&quot;)
+print(pd.DataFrame({c: [counts[c][w] for w in vocab] for c in classes}, index=vocab))
+
+cond = {}
+for c in classes:
+    total = sum(counts[c].values())
+    for w in vocab:
+        cond[(c, w)] = (counts[c][w] + 1) / (total + len(vocab))
+print(&quot;\nConditional probabilities (Laplace alpha = 1):&quot;)
+print(pd.DataFrame({c: [round(cond[(c, w)], 4) for w in vocab] for c in classes}, index=vocab))
+
+tc = Counter(w for w in tokens(test_text) if w in vocab)
+print(&quot;\nTest document:&quot;, test_text)
+print(&quot;Word-frequency vector:&quot;, {w: tc[w] for w in vocab})
+
+scores = {}
+for c in classes:
+    s = priors[c]
+    for w, n in tc.items():
+        s *= cond[(c, w)] ** n
+    scores[c] = s
+    print(&quot;Posterior score for&quot;, c, &quot;=&quot;, s)
+print(&quot;Predicted class:&quot;, max(scores, key=scores.get))</code></pre>
+</section>
+<section>
+<div class="head"><h2>ASSIGNMENT 8 - Glass Type Classification using KNN</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
+
+print(&quot;\n===== ASSIGNMENT 8: Glass Type Classification using KNN =====&quot;)
+
+url = &quot;https://archive.ics.uci.edu/ml/machine-learning-databases/glass/glass.data&quot;
+cols = [&quot;Id&quot;, &quot;RI&quot;, &quot;Na&quot;, &quot;Mg&quot;, &quot;Al&quot;, &quot;Si&quot;, &quot;K&quot;, &quot;Ca&quot;, &quot;Ba&quot;, &quot;Fe&quot;, &quot;Type&quot;]
+try:
+    df = pd.read_csv(url, header=None, names=cols)
+except Exception:
+    df = pd.read_csv(&quot;glass.data&quot;, header=None, names=cols)
+df = df.drop(columns=&quot;Id&quot;)
+features = [c for c in df.columns if c != &quot;Type&quot;]
+
+print(&quot;--- Task 1 ---&quot;)
+print(&quot;Samples:&quot;, len(df), &quot;| Features:&quot;, len(features), &quot;| Classes:&quot;, df[&quot;Type&quot;].nunique())
+print(df.head())
+print(df[features].describe())
+print(df[&quot;Type&quot;].value_counts().sort_index())
+for c in features:
+    print(c, &quot;| max at index&quot;, df[c].idxmax(), &quot;=&quot;, df[c].max(), &quot;| min at index&quot;, df[c].idxmin(), &quot;=&quot;, df[c].min())
+corr = df[features].corr()[&quot;RI&quot;].drop(&quot;RI&quot;)
+print(&quot;Elements positively correlated with RI:&quot;)
+print(corr[corr &gt; 0])
+
+print(&quot;\n--- Task 2 ---&quot;)
+print(&quot;Missing values:&quot;, df.isnull().sum().sum())
+print(&quot;Duplicate records:&quot;, df.duplicated().sum())
+df = df.drop_duplicates()
+print(&quot;Negative values:&quot;, (df[features] &lt; 0).sum().sum())
+X, y = df[features], df[&quot;Type&quot;]
+Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.1, random_state=42, stratify=y)
+sc = StandardScaler().fit(Xtr)
+Xtr_s, Xte_s = sc.transform(Xtr), sc.transform(Xte)
+
+print(&quot;\n--- Task 3 ---&quot;)
+knn = KNeighborsClassifier(n_neighbors=5).fit(Xtr_s, ytr)
+pred = knn.predict(Xte_s)
+print(pd.DataFrame({&quot;Actual&quot;: yte.values, &quot;Predicted&quot;: pred}))
+correct = int((pred == yte.values).sum())
+print(&quot;Correct:&quot;, correct, &quot;| Incorrect:&quot;, len(yte) - correct)
+
+print(&quot;\n--- Task 4 ---&quot;)
+configs = [
+    (&quot;1: k=5 standardized&quot;, 5, True),
+    (&quot;2: k=5 unstandardized&quot;, 5, False),
+    (&quot;3: k=1 standardized&quot;, 1, True),
+    (&quot;4: k=3 standardized&quot;, 3, True),
+    (&quot;5: k=9 standardized&quot;, 9, True),
+]
+rows = []
+for name, k, scaled in configs:
+    a, b = (Xtr_s, Xte_s) if scaled else (Xtr.values, Xte.values)
+    p = KNeighborsClassifier(n_neighbors=k).fit(a, ytr).predict(b)
+    rows.append([
+        name,
+        accuracy_score(yte, p),
+        precision_score(yte, p, average=&quot;macro&quot;, zero_division=0),
+        recall_score(yte, p, average=&quot;macro&quot;, zero_division=0),
+        f1_score(yte, p, average=&quot;macro&quot;, zero_division=0),
+    ])
+print(pd.DataFrame(rows, columns=[&quot;Experiment&quot;, &quot;Accuracy&quot;, &quot;Precision&quot;, &quot;Recall&quot;, &quot;F1&quot;]).round(4).to_string(index=False))
+
+print(&quot;\n--- Task 5 ---&quot;)
+labels = sorted(y.unique())
+cm = pd.DataFrame(confusion_matrix(yte, pred, labels=labels), index=labels, columns=labels)
+print(&quot;Confusion matrix (rows = actual, columns = predicted):&quot;)
+print(cm)
+off = cm.values.copy()
+np.fill_diagonal(off, 0)
+i, j = np.unravel_index(off.argmax(), off.shape)
+if off.max() &gt; 0:
+    print(&quot;Most confused pair: actual&quot;, labels[i], &quot;predicted as&quot;, labels[j], &quot;(&quot;, off.max(), &quot;times )&quot;)
+wrong = Xte.copy()
+wrong[&quot;Actual&quot;], wrong[&quot;Predicted&quot;] = yte.values, pred
+print(&quot;Misclassified samples:&quot;)
+print(wrong[wrong[&quot;Actual&quot;] != wrong[&quot;Predicted&quot;]])</code></pre>
+</section>
+<script>
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var text=btn.closest('section').querySelector('code').textContent;
+    function done(){btn.classList.add('done');setTimeout(function(){btn.classList.remove('done')},1500)}
+    function fallback(){
+      var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done()}catch(e){}
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,fallback)}else{fallback()}
+  });
+});
+</script>
+</body>
+</html>
