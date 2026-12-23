@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Data Analytics Lab Assignments</title>
+<title>OOP Lab Assignments</title>
 <style>
-body{background:#000;color:#fff;font-family:Arial,sans-serif;margin:0;padding:24px;max-width:1000px;margin:0 auto}
+body{background:#000;color:#fff;font-family:Arial,sans-serif;margin:0 auto;padding:24px;max-width:1000px}
 h1{font-size:24px;margin:0 0 24px}
 section{border:1px solid #444;border-radius:8px;margin-bottom:28px;overflow:hidden}
-.head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #444}
-h2{font-size:17px;margin:0}
-.copy{background:none;border:1px solid #666;color:#fff;border-radius:6px;padding:6px 8px;cursor:pointer;display:flex}
+.head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #444;gap:12px}
+h2{font-size:16px;margin:0;line-height:1.4}
+.copy{background:none;border:1px solid #666;color:#fff;border-radius:6px;padding:6px 8px;cursor:pointer;display:flex;flex-shrink:0}
 .copy:hover{background:#222}
 .i-check{display:none}
 .copy.done .i-copy{display:none}
@@ -19,831 +19,737 @@ pre{margin:0;padding:16px;overflow-x:auto;font-family:Consolas,Menlo,monospace;f
 </style>
 </head>
 <body>
-<h1>Data Analytics Lab Assignments</h1>
+<h1>OOP Lab Assignments</h1>
+
 <section>
-<div class="head"><h2>ASSIGNMENT 1 - Implement Linear Regression from scratch without using libraries and visualize it</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
-<pre><code>import matplotlib.pyplot as plt
+<div class="head"><h2>Q1 - Date Class with Validation, Formatting, and Comparison (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
 
-print(&quot;Name:  ()&quot;)
-print(&quot;-&quot; * 40)
+class Date {
+    int d, m, y;
+    int days(int mo, int yr) {
+        int a[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+        if (mo == 2 &amp;&amp; ((yr % 4 == 0 &amp;&amp; yr % 100 != 0) || yr % 400 == 0)) return 29;
+        return a[mo - 1];
+    }
 
-# Sample data
-X = [1, 2, 3, 4, 5]
-Y = [2, 4, 5, 4, 5]
-n = len(X)
+public:
+    Date(int dd, int mm, int yy) {
+        y = yy &gt; 0 ? yy : 1;
+        m = (mm &gt;= 1 &amp;&amp; mm &lt;= 12) ? mm : 1;
+        d = (dd &gt;= 1 &amp;&amp; dd &lt;= days(m, y)) ? dd : 1;
+    }
 
-# Means
-mean_x = sum(X) / n
-mean_y = sum(Y) / n
+    void setDate(int x) { if (x &gt;= 1 &amp;&amp; x &lt;= days(m, y)) d = x; }
+    void setMonth(int x) { if (x &gt;= 1 &amp;&amp; x &lt;= 12) m = x; }
+    void setYear(int x) { if (x &gt; 0) y = x; }
 
-# Slope and intercept using least squares
-num = sum((X[i] - mean_x) * (Y[i] - mean_y) for i in range(n))
-den = sum((X[i] - mean_x) ** 2 for i in range(n))
-m = num / den
-b = mean_y - m * mean_x
+    void print() {
+        const char* n[] = {
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        };
+        cout &lt;&lt; n[m - 1] &lt;&lt; " " &lt;&lt; d &lt;&lt; ", " &lt;&lt; y &lt;&lt; endl;
+    }
 
-# Predictions
-y_pred = [m * x + b for x in X]
+    bool isEqual(Date o) { return d == o.d &amp;&amp; m == o.m &amp;&amp; y == o.y; }
+};
 
-print(f&quot;Slope (m): {m:.2f}&quot;)
-print(f&quot;Intercept (b): {b:.2f}&quot;)
-print(&quot;Predicted values:&quot;, [round(v, 2) for v in y_pred])
-
-# Visualization
-plt.scatter(X, Y, color=&#39;blue&#39;, label=&#39;Actual Data&#39;)
-plt.plot(X, y_pred, color=&#39;red&#39;, label=&#39;Regression Line&#39;)
-plt.xlabel(&#39;X&#39;)
-plt.ylabel(&#39;Y&#39;)
-plt.title(&#39;Linear Regression from Scratch&#39;)
-plt.legend()
-plt.grid(True)
-plt.show()</code></pre>
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    Date a(6, 8, 2026), b(6, 8, 2026);
+    a.print();
+    b.print();
+    cout &lt;&lt; (a.isEqual(b) ? "Same" : "Different") &lt;&lt; endl;
+    b.setMonth(9);
+    b.setDate(10);
+    b.print();
+    cout &lt;&lt; (a.isEqual(b) ? "Same" : "Different") &lt;&lt; endl;
+    return 0;
+}</code></pre>
 </section>
+
 <section>
-<div class="head"><h2>ASSIGNMENT 2 - Implement Naïve Bayes from scratch without using libraries</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
-<pre><code># Naive Bayes from scratch using a categorical weather dataset
-# Each row: [Outlook, Temperature, Play]
-data = [
-    [&quot;Sunny&quot;, &quot;Hot&quot;, &quot;No&quot;],
-    [&quot;Sunny&quot;, &quot;Hot&quot;, &quot;No&quot;],
-    [&quot;Overcast&quot;, &quot;Hot&quot;, &quot;Yes&quot;],
-    [&quot;Rainy&quot;, &quot;Mild&quot;, &quot;Yes&quot;],
-    [&quot;Rainy&quot;, &quot;Cool&quot;, &quot;Yes&quot;],
-    [&quot;Rainy&quot;, &quot;Cool&quot;, &quot;No&quot;],
-    [&quot;Overcast&quot;, &quot;Cool&quot;, &quot;Yes&quot;],
-    [&quot;Sunny&quot;, &quot;Mild&quot;, &quot;No&quot;],
-    [&quot;Sunny&quot;, &quot;Cool&quot;, &quot;Yes&quot;],
-    [&quot;Rainy&quot;, &quot;Mild&quot;, &quot;Yes&quot;]
-]
+<div class="head"><h2>Q2 - Arithmetic Operations using Inline Functions (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
 
-def train_naive_bayes(data):
-    classes = sorted(set(row[-1] for row in data))
-    priors = {}
-    cond_prob = {}
-    for c in classes:
-        subset = [row for row in data if row[-1] == c]
-        priors[c] = len(subset) / len(data)
-        for i in range(len(data[0]) - 1):
-            values = set(row[i] for row in data)
-            for v in values:
-                count = sum(1 for row in subset if row[i] == v)
-                # Laplace smoothing
-                cond_prob[(i, v, c)] = (count + 1) / (len(subset) + len(values))
-    return classes, priors, cond_prob
+inline int add(int a, int b) { return a + b; }
+inline int sub(int a, int b) { return a - b; }
+inline int mul(int a, int b) { return a * b; }
+inline float divide(int a, int b) { return (float)a / b; }
+inline int mod(int a, int b) { return a % b; }
 
-def predict(row, classes, priors, cond_prob):
-    scores = {}
-    for c in classes:
-        prob = priors[c]
-        for i in range(len(row)):
-            prob *= cond_prob.get((i, row[i], c), 1e-6)
-        scores[c] = prob
-    best_class = max(scores, key=scores.get)
-    return best_class, scores
-
-classes, priors, cond_prob = train_naive_bayes(data)
-print(&quot;Name:  ()&quot;)
-print(&quot;-&quot; * 40)
-print(&quot;Priors:&quot;, {c: round(p, 3) for c, p in priors.items()})
-test = [&#39;Sunny&#39;, &#39;Cool&#39;]
-prediction, scores = predict(test, classes, priors, cond_prob)
-print(&quot;Test sample:&quot;, test)
-for c in classes:
-    print(f&quot;Score for class {c}: {scores[c]:.4f}&quot;)
-print(&quot;Predicted class:&quot;, prediction)</code></pre>
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    int a, b;
+    cout &lt;&lt; "Enter two numbers: ";
+    cin &gt;&gt; a &gt;&gt; b;
+    cout &lt;&lt; "Addition: " &lt;&lt; add(a, b) &lt;&lt; endl;
+    cout &lt;&lt; "Subtraction: " &lt;&lt; sub(a, b) &lt;&lt; endl;
+    cout &lt;&lt; "Multiplication: " &lt;&lt; mul(a, b) &lt;&lt; endl;
+    if (b != 0) {
+        cout &lt;&lt; "Division: " &lt;&lt; divide(a, b) &lt;&lt; endl;
+        cout &lt;&lt; "Modulus: " &lt;&lt; mod(a, b) &lt;&lt; endl;
+    } else {
+        cout &lt;&lt; "Division and modulus not possible" &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre>
 </section>
+
 <section>
-<div class="head"><h2>ASSIGNMENT 3 - Problem: Plotting a Histogram</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
-<pre><code>import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
+<div class="head"><h2>Q3 - BankAccount Class with Encapsulation (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
 
-marks = [
-    45, 52, 67, 71, 55, 48, 62, 73, 81, 59,
-    66, 74, 88, 91, 53, 69, 77, 84, 61, 58,
-    72, 65, 49, 56, 63, 78, 86, 92, 70, 68
-]
+class BankAccount {
+    int accountNumber;
+    double balance;
 
-df = pd.DataFrame({&#39;Marks&#39;: marks})
-bins = [40, 50, 60, 70, 80, 90, 100]
+public:
+    BankAccount(int a, double b) {
+        accountNumber = a;
+        balance = b;
+    }
 
-plt.figure(figsize=(8, 5))
-plt.hist(df[&#39;Marks&#39;], bins=bins, edgecolor=&#39;black&#39;, color=&#39;skyblue&#39;)
-plt.xlabel(&#39;Marks&#39;)
-plt.ylabel(&#39;Number of Students&#39;)
-plt.title(&quot;Distribution of Students&#39; Examination Marks&quot;)
-plt.xticks(bins)
-plt.grid(axis=&#39;y&#39;, alpha=0.5)
+    void deposit(double amt) {
+        if (amt &gt; 0) {
+            balance += amt;
+            cout &lt;&lt; "Deposited: " &lt;&lt; amt &lt;&lt; endl;
+        } else {
+            cout &lt;&lt; "Invalid amount" &lt;&lt; endl;
+        }
+    }
 
-print(&quot;Name:  ()&quot;)
-print(&quot;-&quot; * 40)
-counts, edges = np.histogram(df[&#39;Marks&#39;], bins=bins)
-print(&quot;Frequency Distribution:&quot;)
-for i in range(len(counts)):
-    print(f&quot;{edges[i]}-{edges[i+1]-1} : {counts[i]} students&quot;)
+    void withdraw(double amt) {
+        if (amt &gt; 0 &amp;&amp; amt &lt;= balance) {
+            balance -= amt;
+            cout &lt;&lt; "Withdrawn: " &lt;&lt; amt &lt;&lt; endl;
+        } else {
+            cout &lt;&lt; "Insufficient balance or invalid amount" &lt;&lt; endl;
+        }
+    }
 
-max_idx = np.argmax(counts)
-min_idx = np.argmin(counts)
-print(f&quot;\nMaximum students: {edges[max_idx]}-{edges[max_idx+1]-1} ({counts[max_idx]} students)&quot;)
-print(f&quot;Minimum students: {edges[min_idx]}-{edges[min_idx+1]-1} ({counts[min_idx]} students)&quot;)
+    double getBalance() { return balance; }
+};
 
-mean_marks = np.mean(marks)
-median_marks = np.median(marks)
-std = np.std(marks)
-skewness = np.mean(((np.array(marks) - mean_marks) / std) ** 3)
-
-print(f&quot;\nMean: {mean_marks:.2f}&quot;)
-print(f&quot;Median: {median_marks:.2f}&quot;)
-print(f&quot;Skewness: {skewness:.3f}&quot;)
-
-if abs(skewness) &lt; 0.5:
-    print(&quot;Distribution appears approximately symmetric.&quot;)
-elif skewness &gt; 0:
-    print(&quot;Distribution appears positively skewed.&quot;)
-else:
-    print(&quot;Distribution appears negatively skewed.&quot;)
-
-plt.show()</code></pre>
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    BankAccount acc(1001, 5000);
+    cout &lt;&lt; "Balance: " &lt;&lt; acc.getBalance() &lt;&lt; endl;
+    acc.deposit(2000);
+    acc.withdraw(1500);
+    acc.withdraw(10000);
+    cout &lt;&lt; "Balance: " &lt;&lt; acc.getBalance() &lt;&lt; endl;
+    return 0;
+}</code></pre>
 </section>
+
 <section>
-<div class="head"><h2>ASSIGNMENT 4 - Problem: Interpreting Shape and Skewness</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
-<pre><code>import numpy as np
-import matplotlib.pyplot as plt
+<div class="head"><h2>Q4 - TIME Class with Constructors, Formatting, and Addition (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
 
-scores = [
-    32, 38, 41, 45, 47, 49, 51, 52, 53, 54,
-    55, 56, 57, 58, 59, 60, 61, 62, 63, 64,
-    65, 66, 67, 68, 69, 70, 71, 72, 73, 74,
-    75, 76, 77, 78, 79, 81, 84, 88, 92, 97
-]
+class Time {
+    int h, m, s;
 
-bins = [30, 40, 50, 60, 70, 80, 90, 100]
+public:
+    Time(int hh = 0, int mm = 0, int ss = 0) {
+        h = hh;
+        m = mm;
+        s = ss;
+    }
 
-plt.figure(figsize=(8, 5))
-plt.hist(scores, bins=bins, edgecolor=&#39;black&#39;, color=&#39;lightgreen&#39;)
-plt.xlabel(&#39;Examination Scores&#39;)
-plt.ylabel(&#39;Number of Students&#39;)
-plt.title(&#39;Distribution of Examination Scores&#39;)
-plt.xticks(bins)
-plt.grid(axis=&#39;y&#39;, alpha=0.5)
+    void display() {
+        cout &lt;&lt; (h &lt; 10 ? "0" : "") &lt;&lt; h &lt;&lt; ":"
+             &lt;&lt; (m &lt; 10 ? "0" : "") &lt;&lt; m &lt;&lt; ":"
+             &lt;&lt; (s &lt; 10 ? "0" : "") &lt;&lt; s &lt;&lt; endl;
+    }
 
-print(&quot;Name:  ()&quot;)
-print(&quot;-&quot; * 40)
-counts, edges = np.histogram(scores, bins=bins)
-print(&quot;Frequency Distribution:&quot;)
-for i in range(len(counts)):
-    print(f&quot;{edges[i]}-{edges[i+1]-1} : {counts[i]} students&quot;)
+    Time add(Time a, Time b) {
+        int total = (a.h + b.h) * 3600 + (a.m + b.m) * 60 + a.s + b.s;
+        return Time(total / 3600, (total % 3600) / 60, total % 60);
+    }
+};
 
-mean = np.mean(scores)
-median = np.median(scores)
-std = np.std(scores)
-skewness = sum(((x - mean) / std) ** 3 for x in scores) / len(scores)
-
-print(f&quot;\nMean: {mean:.2f}&quot;)
-print(f&quot;Median: {median:.2f}&quot;)
-print(f&quot;Skewness: {skewness:.3f}&quot;)
-
-if skewness &gt; 0.5:
-    print(&quot;Distribution is positively skewed.&quot;)
-elif skewness &lt; -0.5:
-    print(&quot;Distribution is negatively skewed.&quot;)
-else:
-    print(&quot;Distribution is approximately symmetric.&quot;)
-
-# Gaps and unusual observations
-q1, q3 = np.percentile(scores, [25, 75])
-iqr = q3 - q1
-outliers = [x for x in scores if x &lt; q1 - 1.5 * iqr or x &gt; q3 + 1.5 * iqr]
-gaps = [
-    (scores[i], scores[i + 1])
-    for i in range(len(scores) - 1)
-    if scores[i + 1] - scores[i] &gt;= 4
-]
-
-print(&quot;\nIQR-based outliers:&quot;, outliers if outliers else &quot;None&quot;)
-print(&quot;Gaps (4+ marks apart):&quot;, gaps)
-print(&quot;\nObservations:&quot;)
-print(&quot;- Most scores lie between 50 and 80 (29 of 40 students).&quot;)
-print(&quot;- Bars rise to a peak at 60-79 and taper on both sides: bell shaped.&quot;)
-print(&quot;- Low (32, 38) and high (92, 97) scores are sparse but balanced.&quot;)
-print(&quot;- Histogram shows concentration, spread, skewness, unusual values.&quot;)
-
-plt.show()</code></pre>
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    Time t1(11, 50, 45), t2(2, 15, 30), t3, r;
+    t1.display();
+    t2.display();
+    t3.display();
+    r = r.add(t1, t2);
+    r.display();
+    return 0;
+}</code></pre>
 </section>
+
 <section>
-<div class="head"><h2>ASSIGNMENT 5 - Problem: Histogram vs. Bar Chart</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
-<pre><code>import matplotlib.pyplot as plt
+<div class="head"><h2>Q5 - Object Creation and Destruction Counter across Blocks (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
 
-print(&quot;Name:  ()&quot;)
-print(&quot;-&quot; * 40)
+class Counter {
+public:
+    static int created, destroyed;
 
-# Dataset A: Age of 25 employees
-ages = [
-    21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-    31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
-    41, 42, 43, 44, 45
-]
+    Counter() {
+        created++;
+        cout &lt;&lt; "Object created. Total created: " &lt;&lt; created &lt;&lt; endl;
+    }
 
-# Dataset B: Number of students in different departments
-departments = [&#39;CSE&#39;, &#39;ECE&#39;, &#39;ME&#39;, &#39;CE&#39;, &#39;EE&#39;]
-students = [120, 90, 75, 65, 80]
+    ~Counter() {
+        destroyed++;
+        cout &lt;&lt; "Object destroyed. Total destroyed: " &lt;&lt; destroyed &lt;&lt; endl;
+    }
+};
 
-# Histogram for Dataset A
-plt.figure(figsize=(7, 4.5))
-plt.hist(ages, bins=[20, 25, 30, 35, 40, 45, 50], edgecolor=&#39;black&#39;, color=&#39;skyblue&#39;)
-plt.xlabel(&#39;Age&#39;)
-plt.ylabel(&#39;Number of Employees&#39;)
-plt.title(&#39;Age Distribution of Employees&#39;)
-plt.grid(axis=&#39;y&#39;, alpha=0.5)
-plt.show()
+int Counter::created = 0;
+int Counter::destroyed = 0;
 
-# Bar chart for Dataset B
-plt.figure(figsize=(7, 4.5))
-plt.bar(departments, students, edgecolor=&#39;black&#39;, color=&#39;orange&#39;)
-plt.xlabel(&#39;Department&#39;)
-plt.ylabel(&#39;Number of Students&#39;)
-plt.title(&#39;Number of Students in Different Departments&#39;)
-plt.grid(axis=&#39;y&#39;, alpha=0.5)
-plt.show()
-
-print(&quot;Explanation:&quot;)
-print(&quot;1. Histogram suits Dataset A: age is a continuous numerical variable.&quot;)
-print(&quot;2. Bar chart suits Dataset B: departments are separate categories.&quot;)
-print(&quot;3. Bins/classes are continuous numeric intervals (e.g. 20-25), while&quot;)
-print(&quot;   categories are discrete labels with no numeric order between them.&quot;)
-print(&quot;4. Histogram bars touch because the intervals are continuous, with no&quot;)
-print(&quot;   gaps between the end of one class and the start of the next.&quot;)</code></pre>
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    cout &lt;&lt; "Main block" &lt;&lt; endl;
+    Counter a;
+    {
+        cout &lt;&lt; "Block 1" &lt;&lt; endl;
+        Counter b, c;
+        {
+            cout &lt;&lt; "Block 2" &lt;&lt; endl;
+            Counter d;
+        }
+    }
+    cout &lt;&lt; "Back in main" &lt;&lt; endl;
+    return 0;
+}</code></pre>
 </section>
+
 <section>
-<div class="head"><h2>ASSIGNMENT 6 - Salary Distribution using Histogram</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
-<pre><code>import numpy as np
-import matplotlib.pyplot as plt
+<div class="head"><h2>Q6 - Operator Overloading (+, ==, [], =) for Strings (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+using namespace std;
 
-salaries = [
-    18, 20, 22, 23, 25, 26, 27, 28, 29, 30,
-    31, 32, 33, 34, 35, 35, 36, 37, 38, 39,
-    40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
-    50, 51, 52, 53, 54, 55, 56, 58, 60, 62,
-    65, 68, 70, 72, 75, 80, 85, 95, 120, 150
-]
+class MyString {
+    char* s;
 
-bins = list(range(10, 170, 10))
+public:
+    MyString(const char* t = "") {
+        s = new char[strlen(t) + 1];
+        strcpy(s, t);
+    }
 
-plt.figure(figsize=(8, 5))
-plt.hist(salaries, bins=bins, edgecolor=&#39;black&#39;, color=&#39;lightcoral&#39;)
-plt.xlabel(&#39;Monthly Salary (Rs. thousands)&#39;)
-plt.ylabel(&#39;Number of Employees&#39;)
-plt.title(&#39;Distribution of Monthly Salaries&#39;)
-plt.xticks(bins)
-plt.grid(axis=&#39;y&#39;, alpha=0.5)
+    MyString(const MyString&amp; o) {
+        s = new char[strlen(o.s) + 1];
+        strcpy(s, o.s);
+    }
 
-print(&quot;Name:  ()&quot;)
-print(&quot;-&quot; * 40)
+    ~MyString() { delete[] s; }
 
-mean_salary = np.mean(salaries)
-median_salary = np.median(salaries)
-q1, q3 = np.percentile(salaries, [25, 75])
-iqr = q3 - q1
-lower_bound = q1 - 1.5 * iqr
-upper_bound = q3 + 1.5 * iqr
-outliers = [x for x in salaries if x &lt; lower_bound or x &gt; upper_bound]
+    MyString operator+(const MyString&amp; o) {
+        char* t = new char[strlen(s) + strlen(o.s) + 1];
+        strcpy(t, s);
+        strcat(t, o.s);
+        MyString r(t);
+        delete[] t;
+        return r;
+    }
 
-print(f&quot;Mean salary: {mean_salary:.2f} thousand&quot;)
-print(f&quot;Median salary: {median_salary:.2f} thousand&quot;)
-print(f&quot;Q1: {q1}, Q3: {q3}, IQR: {iqr}&quot;)
-print(f&quot;Lower bound: {lower_bound}, Upper bound: {upper_bound}&quot;)
-print(f&quot;Possible outliers: {outliers}&quot;)
+    bool operator==(const MyString&amp; o) { return strcmp(s, o.s) == 0; }
 
-if mean_salary &gt; median_salary:
-    print(&quot;\nDistribution is positively skewed (mean &gt; median).&quot;)
-elif mean_salary &lt; median_salary:
-    print(&quot;\nDistribution is negatively skewed (mean &lt; median).&quot;)
-else:
-    print(&quot;\nDistribution is approximately symmetric.&quot;)
+    char&amp; operator[](int i) { return s[i]; }
 
-print(&quot;\nInterpretation:&quot;)
-print(f&quot;The mean is pulled above the median by the high salaries {outliers}.&quot;)
-print(&quot;The histogram has a long right tail, so it is positively skewed.&quot;)
-print(&quot;The median is the better measure of a typical employee&#39;s salary.&quot;)
+    MyString&amp; operator=(const MyString&amp; o) {
+        if (this != &amp;o) {
+            delete[] s;
+            s = new char[strlen(o.s) + 1];
+            strcpy(s, o.s);
+        }
+        return *this;
+    }
 
-plt.show()</code></pre>
+    void show() { cout &lt;&lt; s &lt;&lt; endl; }
+};
+
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    MyString a("Hello "), b("World"), c;
+    c = a + b;
+    cout &lt;&lt; "Concatenated: ";
+    c.show();
+    cout &lt;&lt; "a == b: " &lt;&lt; (a == b ? "True" : "False") &lt;&lt; endl;
+    MyString d;
+    d = c;
+    cout &lt;&lt; "Copied: ";
+    d.show();
+    cout &lt;&lt; "c == d: " &lt;&lt; (c == d ? "True" : "False") &lt;&lt; endl;
+    cout &lt;&lt; "Character at index 4 of c: " &lt;&lt; c[4] &lt;&lt; endl;
+    return 0;
+}</code></pre>
 </section>
+
 <section>
-<div class="head"><h2>ASSIGNMENT 7 - Implement Sequential Frequent Mining from scratch using SPADE (Sequential Pattern Discovery using Equivalent classes) algorithm</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
-<pre><code>def spade(sequences, min_sup):
-    # Build vertical id-list: item -&gt; set of (sequence_id, event_id)
-    vertical = {}
-    for sid, seq in enumerate(sequences):
-        for eid, itemset in enumerate(seq):
-            for item in itemset:
-                vertical.setdefault(item, set()).add((sid, eid))
+<div class="head"><h2>Q7 - Menu-Driven Matrix Operations using Operator Overloading (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
 
-    def support(idlist):
-        return len({sid for sid, eid in idlist})
+class Matrix {
+public:
+    int r, c, a[10][10];
 
-    frequent = {}
+    void input() {
+        cout &lt;&lt; "Enter rows and columns: ";
+        cin &gt;&gt; r &gt;&gt; c;
+        cout &lt;&lt; "Enter elements:" &lt;&lt; endl;
+        for (int i = 0; i &lt; r; i++)
+            for (int j = 0; j &lt; c; j++)
+                cin &gt;&gt; a[i][j];
+    }
 
-    def dfs(prefix, idlist):
-        last_event = prefix[-1]
-        last_item = max(last_event)
+    void show() {
+        for (int i = 0; i &lt; r; i++) {
+            for (int j = 0; j &lt; c; j++)
+                cout &lt;&lt; a[i][j] &lt;&lt; "\t";
+            cout &lt;&lt; endl;
+        }
+    }
 
-        # 1. Itemset extension: add item to the same event
-        for item, item_idlist in vertical.items():
-            if item &lt;= last_item:
-                continue
-            new_idlist = set()
-            for sid, eid in idlist:
-                if (sid, eid) in item_idlist:
-                    new_idlist.add((sid, eid))
-            s = support(new_idlist)
-            if s &gt;= min_sup:
-                new_prefix = prefix[:-1] + (last_event + (item,),)
-                frequent[new_prefix] = s
-                dfs(new_prefix, new_idlist)
+    Matrix operator+(Matrix o) {
+        Matrix t;
+        t.r = r;
+        t.c = c;
+        for (int i = 0; i &lt; r; i++)
+            for (int j = 0; j &lt; c; j++)
+                t.a[i][j] = a[i][j] + o.a[i][j];
+        return t;
+    }
 
-        # 2. Sequence extension: add item as a new event
-        for item, item_idlist in vertical.items():
-            by_sid = {}
-            for sid, eid in item_idlist:
-                by_sid.setdefault(sid, []).append(eid)
-            new_idlist = set()
-            for sid, eid in idlist:
-                if sid in by_sid:
-                    for eid2 in by_sid[sid]:
-                        if eid2 &gt; eid:
-                            new_idlist.add((sid, eid2))
-            s = support(new_idlist)
-            if s &gt;= min_sup:
-                new_prefix = prefix + ((item,),)
-                frequent[new_prefix] = s
-                dfs(new_prefix, new_idlist)
+    Matrix operator-(Matrix o) {
+        Matrix t;
+        t.r = r;
+        t.c = c;
+        for (int i = 0; i &lt; r; i++)
+            for (int j = 0; j &lt; c; j++)
+                t.a[i][j] = a[i][j] - o.a[i][j];
+        return t;
+    }
 
-    # Initial frequent 1-sequences
-    for item, idlist in vertical.items():
-        s = support(idlist)
-        if s &gt;= min_sup:
-            prefix = ((item,),)
-            frequent[prefix] = s
-            dfs(prefix, idlist)
+    Matrix operator*(Matrix o) {
+        Matrix t;
+        t.r = r;
+        t.c = o.c;
+        for (int i = 0; i &lt; r; i++) {
+            for (int j = 0; j &lt; o.c; j++) {
+                t.a[i][j] = 0;
+                for (int k = 0; k &lt; c; k++)
+                    t.a[i][j] += a[i][k] * o.a[k][j];
+            }
+        }
+        return t;
+    }
+};
 
-    return frequent
-
-# Example sequences: each sequence is a list of itemsets
-sequences = [
-    [{&#39;a&#39;}, {&#39;b&#39;}, {&#39;c&#39;}, {&#39;d&#39;}],
-    [{&#39;a&#39;}, {&#39;c&#39;}],
-    [{&#39;a&#39;, &#39;b&#39;}, {&#39;c&#39;}],
-    [{&#39;b&#39;}, {&#39;c&#39;}, {&#39;d&#39;}],
-]
-min_sup = 2
-
-patterns = spade(sequences, min_sup)
-print(&quot;Name:  ()&quot;)
-print(&quot;-&quot; * 40)
-print(f&quot;Minimum support = {min_sup}&quot;)
-print(&quot;Frequent Sequential Patterns:&quot;)
-for pattern, sup in sorted(patterns.items(), key=lambda x: (len(x[0]), x[0])):
-    shown = &quot; -&gt; &quot;.join(&quot;{&quot; + &quot;,&quot;.join(sorted(ev)) + &quot;}&quot; for ev in pattern)
-    print(f&quot;{shown:&lt;18} Support: {sup}&quot;)
-print(f&quot;Total frequent patterns: {len(patterns)}&quot;)</code></pre>
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    Matrix A, B, R;
+    cout &lt;&lt; "Matrix A" &lt;&lt; endl;
+    A.input();
+    cout &lt;&lt; "Matrix B" &lt;&lt; endl;
+    B.input();
+    int ch;
+    do {
+        cout &lt;&lt; "\n1. Add\n2. Subtract\n3. Multiply\n4. Exit\nChoice: ";
+        cin &gt;&gt; ch;
+        if (ch == 1 || ch == 2) {
+            if (A.r != B.r || A.c != B.c) {
+                cout &lt;&lt; "Orders must be same" &lt;&lt; endl;
+                continue;
+            }
+            R = (ch == 1) ? A + B : A - B;
+            R.show();
+        } else if (ch == 3) {
+            if (A.c != B.r) {
+                cout &lt;&lt; "Multiplication not possible" &lt;&lt; endl;
+                continue;
+            }
+            R = A * B;
+            R.show();
+        }
+    } while (ch != 4);
+    return 0;
+}</code></pre>
 </section>
+
 <section>
-<div class="head"><h2>ASSIGNMENT 8 - Implement K-Means from scratch and visualize it</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
-<pre><code>import numpy as np
-import matplotlib.pyplot as plt
+<div class="head"><h2>Q8 - Stream Insertion and Extraction Operator Overloading (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
 
-# Generate sample data
-np.random.seed(0)
-X = np.vstack([
-    np.random.randn(100, 2) + [2, 2],
-    np.random.randn(100, 2) + [-2, -2],
-    np.random.randn(100, 2) + [2, -2]
-])
+class Student {
+    string name;
+    int roll;
+    float marks;
 
-K = 3
-max_iters = 100
+public:
+    friend istream&amp; operator&gt;&gt;(istream&amp; in, Student&amp; s) {
+        cout &lt;&lt; "Enter name: ";
+        in &gt;&gt; s.name;
+        cout &lt;&lt; "Enter roll no: ";
+        in &gt;&gt; s.roll;
+        cout &lt;&lt; "Enter marks: ";
+        in &gt;&gt; s.marks;
+        return in;
+    }
 
-def kmeans(X, K, max_iters=100):
-    # Random initialization
-    idx = np.random.choice(len(X), K, replace=False)
-    centroids = X[idx]
-    for it in range(max_iters):
-        # Assign clusters
-        distances = np.linalg.norm(X[:, None] - centroids[None, :], axis=2)
-        labels = np.argmin(distances, axis=1)
-        # Update centroids
-        new_centroids = np.array([
-            X[labels == k].mean(axis=0) if np.any(labels == k) else centroids[k]
-            for k in range(K)
-        ])
-        # Check convergence
-        if np.allclose(centroids, new_centroids):
-            break
-        centroids = new_centroids
-    return labels, centroids, it + 1
+    friend ostream&amp; operator&lt;&lt;(ostream&amp; out, const Student&amp; s) {
+        out &lt;&lt; "Name: " &lt;&lt; s.name &lt;&lt; ", Roll No: " &lt;&lt; s.roll &lt;&lt; ", Marks: " &lt;&lt; s.marks &lt;&lt; endl;
+        return out;
+    }
+};
 
-labels, centroids, iterations = kmeans(X, K, max_iters)
-print(&quot;Name:  ()&quot;)
-print(&quot;-&quot; * 40)
-print(f&quot;Converged in {iterations} iterations&quot;)
-print(&quot;Final Centroids:&quot;)
-for k in range(K):
-    print(f&quot;  Cluster {k + 1}: ({centroids[k, 0]:.3f}, {centroids[k, 1]:.3f}) &quot;
-          f&quot;points = {np.sum(labels == k)}&quot;)
-
-# Visualization
-plt.figure(figsize=(8, 6))
-plt.scatter(X[:, 0], X[:, 1], c=labels, cmap=&#39;viridis&#39;, alpha=0.7)
-plt.scatter(centroids[:, 0], centroids[:, 1], c=&#39;red&#39;, marker=&#39;x&#39;, s=200, linewidths=3)
-plt.xlabel(&#39;Feature 1&#39;)
-plt.ylabel(&#39;Feature 2&#39;)
-plt.title(&#39;K-Means Clustering from Scratch&#39;)
-plt.grid(True)
-plt.show()</code></pre>
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    Student s;
+    cin &gt;&gt; s;
+    cout &lt;&lt; "\nStudent Details" &lt;&lt; endl;
+    cout &lt;&lt; s;
+    return 0;
+}</code></pre>
 </section>
+
 <section>
-<div class="head"><h2>ASSIGNMENT 9 - Implement Principal Component Analysis (PCA) without using libraries on iris dataset and visualize it</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
-<pre><code>import numpy as np
-import matplotlib.pyplot as plt
-from sklearn.datasets import load_iris  # used only to load the dataset
+<div class="head"><h2>Q9 - Virtual Functions and Runtime Polymorphism (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
 
-# Load Iris dataset
-iris = load_iris()
-X = iris.data
-y = iris.target
+class Animal {
+public:
+    virtual void sound() { cout &lt;&lt; "Animal makes a sound" &lt;&lt; endl; }
+};
 
-# 1. Standardize the data
-mean = np.mean(X, axis=0)
-std = np.std(X, axis=0)
-X_std = (X - mean) / std
+class Dog : public Animal {
+public:
+    void sound() { cout &lt;&lt; "Dog barks" &lt;&lt; endl; }
+};
 
-# 2. Compute covariance matrix
-cov_matrix = np.cov(X_std, rowvar=False)
+class Cat : public Animal {
+public:
+    void sound() { cout &lt;&lt; "Cat meows" &lt;&lt; endl; }
+};
 
-# 3. Eigen decomposition
-eigen_values, eigen_vectors = np.linalg.eigh(cov_matrix)
-
-# 4. Sort eigenvalues and eigenvectors in descending order
-idx = np.argsort(eigen_values)[::-1]
-eigen_values = eigen_values[idx]
-eigen_vectors = eigen_vectors[:, idx]
-
-# 5. Project data onto first two principal components
-W = eigen_vectors[:, :2]
-X_pca = X_std @ W
-
-# Explained variance ratio
-explained_variance = eigen_values / np.sum(eigen_values)
-
-print(&quot;Name:  ()&quot;)
-print(&quot;-&quot; * 40)
-np.set_printoptions(precision=4, suppress=True)
-print(&quot;Covariance Matrix:&quot;)
-print(cov_matrix)
-print(&quot;\nEigenvalues:&quot;, eigen_values)
-print(&quot;\nPrincipal Components (columns = PC1, PC2):&quot;)
-print(W)
-print(&quot;\nFirst 5 PCA transformed values:&quot;)
-print(X_pca[:5])
-print(&quot;\nExplained variance ratio (all PCs):&quot;, explained_variance)
-print(&quot;Explained variance of first 2 PCs:&quot;, round(explained_variance[:2].sum(), 4))
-
-# 6. Visualize
-plt.figure(figsize=(8, 6))
-for label in np.unique(y):
-    plt.scatter(
-        X_pca[y == label, 0],
-        X_pca[y == label, 1],
-        label=iris.target_names[label],
-        alpha=0.7
-    )
-plt.xlabel(&#39;Principal Component 1&#39;)
-plt.ylabel(&#39;Principal Component 2&#39;)
-plt.title(&#39;PCA on Iris Dataset (Implemented from Scratch)&#39;)
-plt.legend()
-plt.grid(True)
-plt.show()</code></pre>
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    Animal a;
+    Dog d;
+    Cat c;
+    Animal* p;
+    p = &amp;a;
+    p-&gt;sound();
+    p = &amp;d;
+    p-&gt;sound();
+    p = &amp;c;
+    p-&gt;sound();
+    return 0;
+}</code></pre>
 </section>
+
 <section>
-<div class="head"><h2>ASSIGNMENT 10 - Implement Non-Linear SVM from scratch for various datasets and visualize it</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
-<pre><code>import numpy as np
-import matplotlib.pyplot as plt
+<div class="head"><h2>Q10 - Virtual Base Class / Diamond Problem (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
 
-rng = np.random.RandomState(1)
+class Person {
+public:
+    string name;
+};
 
-# Datasets generated from scratch
-def make_moons(n=200, noise=0.15):
-    n1 = n // 2
-    t1, t2 = np.pi * rng.rand(n1), np.pi * rng.rand(n - n1)
-    A = np.c_[np.cos(t1), np.sin(t1)]
-    B = np.c_[1 - np.cos(t2), 0.5 - np.sin(t2)]
-    X = np.vstack([A, B]) + noise * rng.randn(n, 2)
-    return X, np.r_[-np.ones(n1), np.ones(n - n1)]
+class Student : virtual public Person {
+public:
+    int roll;
+};
 
-def make_circles(n=200, noise=0.07, factor=0.4):
-    n1 = n // 2
-    t1, t2 = 2 * np.pi * rng.rand(n1), 2 * np.pi * rng.rand(n - n1)
-    A = np.c_[np.cos(t1), np.sin(t1)]
-    B = factor * np.c_[np.cos(t2), np.sin(t2)]
-    X = np.vstack([A, B]) + noise * rng.randn(n, 2)
-    return X, np.r_[-np.ones(n1), np.ones(n - n1)]
+class Employee : virtual public Person {
+public:
+    int salary;
+};
 
-def make_xor(n=200):
-    X = rng.uniform(-1, 1, (n, 2))
-    return X, np.where(X[:, 0] * X[:, 1] &gt; 0, 1.0, -1.0)
+class Intern : public Student, public Employee {
+public:
+    void show() {
+        cout &lt;&lt; "Name: " &lt;&lt; name &lt;&lt; endl;
+        cout &lt;&lt; "Roll No: " &lt;&lt; roll &lt;&lt; endl;
+        cout &lt;&lt; "Stipend: " &lt;&lt; salary &lt;&lt; endl;
+    }
+};
 
-# Kernels
-def rbf_kernel(A, B, gamma=1.0):
-    sq = (A ** 2).sum(1)[:, None] + (B ** 2).sum(1)[None, :] - 2 * A @ B.T
-    return np.exp(-gamma * sq)
-
-def poly_kernel(A, B, degree=2, c=1.0):
-    return (A @ B.T + c) ** degree
-
-# Kernel SVM trained with simplified SMO
-class KernelSVM:
-    def __init__(self, kernel, C=1.0, tol=1e-3, max_passes=10, max_iter=300):
-        self.kernel, self.C, self.tol = kernel, C, tol
-        self.max_passes, self.max_iter = max_passes, max_iter
-
-    def fit(self, X, y):
-        n = len(X)
-        K = self.kernel(X, X)
-        alpha, b, passes, it = np.zeros(n), 0.0, 0, 0
-        while passes &lt; self.max_passes and it &lt; self.max_iter:
-            changed = 0
-            for i in range(n):
-                Ei = (alpha * y) @ K[:, i] + b - y[i]
-                if (y[i] * Ei &lt; -self.tol and alpha[i] &lt; self.C) or \
-                   (y[i] * Ei &gt; self.tol and alpha[i] &gt; 0):
-                    j = rng.choice([k for k in range(n) if k != i])
-                    Ej = (alpha * y) @ K[:, j] + b - y[j]
-                    ai, aj = alpha[i], alpha[j]
-                    if y[i] != y[j]:
-                        L, H = max(0, aj - ai), min(self.C, self.C + aj - ai)
-                    else:
-                        L, H = max(0, ai + aj - self.C), min(self.C, ai + aj)
-                    eta = 2 * K[i, j] - K[i, i] - K[j, j]
-                    if L == H or eta &gt;= 0:
-                        continue
-                    alpha[j] = np.clip(aj - y[j] * (Ei - Ej) / eta, L, H)
-                    if abs(alpha[j] - aj) &lt; 1e-5:
-                        continue
-                    alpha[i] = ai + y[i] * y[j] * (aj - alpha[j])
-                    di, dj = y[i] * (alpha[i] - ai), y[j] * (alpha[j] - aj)
-                    b1 = b - Ei - di * K[i, i] - dj * K[i, j]
-                    b2 = b - Ej - di * K[i, j] - dj * K[j, j]
-                    if 0 &lt; alpha[i] &lt; self.C:
-                        b = b1
-                    elif 0 &lt; alpha[j] &lt; self.C:
-                        b = b2
-                    else:
-                        b = (b1 + b2) / 2
-                    changed += 1
-            passes = passes + 1 if changed == 0 else 0
-            it += 1
-        sv = alpha &gt; 1e-6
-        self.alpha, self.b = alpha[sv], b
-        self.sv_X, self.sv_y = X[sv], y[sv]
-        return self
-
-    def decision_function(self, X):
-        return (self.alpha * self.sv_y) @ self.kernel(self.sv_X, X) + self.b
-
-    def predict(self, X):
-        return np.where(self.decision_function(X) &gt;= 0, 1.0, -1.0)
-
-# Run on various datasets with different kernels
-print(&quot;Name:  ()&quot;)
-print(&quot;-&quot; * 40)
-experiments = [
-    (&quot;Moons - RBF kernel&quot;, make_moons(), lambda A, B: rbf_kernel(A, B, 1.0), 1.0),
-    (&quot;Circles - RBF kernel&quot;, make_circles(), lambda A, B: rbf_kernel(A, B, 2.0), 1.0),
-    (&quot;XOR - Polynomial (deg 2)&quot;, make_xor(), lambda A, B: poly_kernel(A, B, 2, 1.0), 10.0),
-]
-
-fig, axes = plt.subplots(1, 3, figsize=(15, 4.6))
-for ax, (title, (X, y), kern, C) in zip(axes, experiments):
-    order = rng.permutation(len(X))
-    X, y = X[order], y[order]
-    split = int(0.7 * len(X))
-    Xtr, ytr, Xte, yte = X[:split], y[:split], X[split:], y[split:]
-    svm = KernelSVM(kern, C=C).fit(Xtr, ytr)
-    tr_acc = np.mean(svm.predict(Xtr) == ytr) * 100
-    te_acc = np.mean(svm.predict(Xte) == yte) * 100
-    print(f&quot;{title:&lt;26} SVs: {len(svm.alpha):&gt;3} Train: {tr_acc:5.1f}% Test: {te_acc:5.1f}%&quot;)
-
-    gx, gy = np.meshgrid(
-        np.linspace(X[:, 0].min() - 0.3, X[:, 0].max() + 0.3, 200),
-        np.linspace(X[:, 1].min() - 0.3, X[:, 1].max() + 0.3, 200)
-    )
-    Z = svm.decision_function(np.c_[gx.ravel(), gy.ravel()]).reshape(gx.shape)
-    ax.contourf(gx, gy, Z, levels=[-100, 0, 100], colors=[&#39;#ffd6d6&#39;, &#39;#d6e4ff&#39;])
-    ax.contour(gx, gy, Z, levels=[-1, 0, 1], colors=&#39;k&#39;, linestyles=[&#39;--&#39;, &#39;-&#39;, &#39;--&#39;], linewidths=1)
-    ax.scatter(X[y == -1, 0], X[y == -1, 1], c=&#39;red&#39;, s=18, label=&#39;Class -1&#39;)
-    ax.scatter(X[y == 1, 0], X[y == 1, 1], c=&#39;blue&#39;, s=18, label=&#39;Class +1&#39;)
-    ax.scatter(
-        svm.sv_X[:, 0], svm.sv_X[:, 1], s=90,
-        facecolors=&#39;none&#39;, edgecolors=&#39;green&#39;, linewidths=1.2, label=&#39;Support vectors&#39;
-    )
-    ax.set_title(f&quot;{title}\nTest accuracy: {te_acc:.1f}%&quot;)
-    ax.set_xlabel(&#39;Feature 1&#39;)
-    ax.set_ylabel(&#39;Feature 2&#39;)
-    ax.legend(loc=&#39;upper right&#39;, fontsize=7)
-
-plt.tight_layout()
-plt.show()</code></pre>
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    Intern i;
+    i.name = "Mohammed Mohtashim Shaikh";
+    i.roll = 48;
+    i.salary = 10000;
+    i.show();
+    return 0;
+}</code></pre>
 </section>
+
 <section>
-<div class="head"><h2>ASSIGNMENT 11 - Implement DBSCAN algorithm from scratch</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
-<pre><code>import numpy as np
-import matplotlib.pyplot as plt
+<div class="head"><h2>Q11 - Shapes Inheritance with Function Overloading &amp; Virtual display_area() (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
 
-rng = np.random.RandomState(0)
+class Shape {
+public:
+    virtual void display_area() { cout &lt;&lt; "Area not defined" &lt;&lt; endl; }
+    void display_area(string label) {
+        cout &lt;&lt; label &lt;&lt; " - ";
+        display_area();
+    }
+};
 
-def dbscan(X, eps, min_pts):
-    n = len(X)
-    # Pairwise Euclidean distance matrix
-    D = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2))
-    labels = np.full(n, -1)  # -1 = noise
-    visited = np.zeros(n, dtype=bool)
-    cluster = 0
+class Triangle : public Shape {
+    float b, h;
 
-    def region_query(i):
-        return list(np.where(D[i] &lt;= eps)[0])
+public:
+    Triangle(float x, float y) { b = x; h = y; }
+    void display_area() { cout &lt;&lt; "Area = " &lt;&lt; 0.5 * b * h &lt;&lt; endl; }
+};
 
-    for i in range(n):
-        if visited[i]:
-            continue
-        visited[i] = True
-        neighbors = region_query(i)
-        if len(neighbors) &lt; min_pts:
-            continue  # not a core point (noise for now)
-        # i is a core point: start a new cluster and expand it
-        labels[i] = cluster
-        queue = list(neighbors)
-        while queue:
-            j = queue.pop()
-            if not visited[j]:
-                visited[j] = True
-                j_neighbors = region_query(j)
-                if len(j_neighbors) &gt;= min_pts:
-                    queue.extend(j_neighbors)  # j is core: keep expanding
-            if labels[j] == -1:
-                labels[j] = cluster  # border/core point joins cluster
-        cluster += 1
+class Rectangle : public Shape {
+    float l, w;
 
-    return labels
+public:
+    Rectangle(float x, float y) { l = x; w = y; }
+    void display_area() { cout &lt;&lt; "Area = " &lt;&lt; l * w &lt;&lt; endl; }
+};
 
-# Datasets generated from scratch
-def make_moons(n=300, noise=0.07):
-    n1 = n // 2
-    t1, t2 = np.pi * rng.rand(n1), np.pi * rng.rand(n - n1)
-    A = np.c_[np.cos(t1), np.sin(t1)]
-    B = np.c_[1 - np.cos(t2), 0.5 - np.sin(t2)]
-    return np.vstack([A, B]) + noise * rng.randn(n, 2)
+class Circle : public Shape {
+    float r;
 
-moons = np.vstack([make_moons(), rng.uniform(-1.5, 2.5, (15, 2))])  # + random noise
-blobs = np.vstack([
-    rng.randn(80, 2) * 0.5 + [0, 0],
-    rng.randn(80, 2) * 0.5 + [4, 4],
-    rng.randn(80, 2) * 0.5 + [0, 5],
-    rng.uniform(-2, 7, (15, 2))
-])
+public:
+    Circle(float x) { r = x; }
+    void display_area() { cout &lt;&lt; "Area = " &lt;&lt; 3.14159 * r * r &lt;&lt; endl; }
+};
 
-print(&quot;Name:  ()&quot;)
-print(&quot;-&quot; * 40)
-runs = [(&quot;Two Moons&quot;, moons, 0.15, 5), (&quot;Gaussian Blobs&quot;, blobs, 0.5, 5)]
-fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-
-for ax, (title, X, eps, min_pts) in zip(axes, runs):
-    labels = dbscan(X, eps, min_pts)
-    n_clusters = len(set(labels)) - (1 if -1 in labels else 0)
-    n_noise = int(np.sum(labels == -1))
-    print(f&quot;{title:&lt;15} eps={eps}, minPts={min_pts} -&gt; &quot;
-          f&quot;clusters: {n_clusters}, noise points: {n_noise}&quot;)
-    colors = plt.cm.tab10(np.arange(max(n_clusters, 1)) % 10)
-    for c in range(n_clusters):
-        ax.scatter(
-            X[labels == c, 0], X[labels == c, 1],
-            color=colors[c], s=22, label=f&#39;Cluster {c + 1}&#39;
-        )
-    ax.scatter(
-        X[labels == -1, 0], X[labels == -1, 1],
-        c=&#39;black&#39;, marker=&#39;x&#39;, s=30, label=&#39;Noise&#39;
-    )
-    ax.set_title(f&quot;DBSCAN on {title} (eps={eps}, minPts={min_pts})&quot;)
-    ax.set_xlabel(&#39;Feature 1&#39;)
-    ax.set_ylabel(&#39;Feature 2&#39;)
-    ax.legend(fontsize=8)
-    ax.grid(True, alpha=0.4)
-
-plt.tight_layout()
-plt.show()</code></pre>
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    Triangle t(4, 5);
+    Rectangle r(4, 6);
+    Circle c(3);
+    Shape* p;
+    p = &amp;t;
+    p-&gt;display_area("Triangle");
+    p = &amp;r;
+    p-&gt;display_area("Rectangle");
+    p = &amp;c;
+    p-&gt;display_area("Circle");
+    return 0;
+}</code></pre>
 </section>
+
 <section>
-<div class="head"><h2>ASSIGNMENT 12 - Implement KNN without using any Libraries on a dataset</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
-<pre><code>import numpy as np
-import matplotlib.pyplot as plt
-from sklearn.datasets import load_iris  # used only to load the dataset
+<div class="head"><h2>Q12 - Abstract Vehicle Class with Pure Virtual Functions (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
 
-# Load Iris dataset
-iris = load_iris()
-X, y = iris.data, iris.target
+class Vehicle {
+public:
+    virtual void start() = 0;
+    virtual void stop() = 0;
+};
 
-# Shuffle and split into 80% train / 20% test
-rng = np.random.RandomState(42)
-order = rng.permutation(len(X))
-X, y = X[order], y[order]
-split = int(0.8 * len(X))
-X_train, y_train = X[:split], y[:split]
-X_test, y_test = X[split:], y[split:]
+class Car : public Vehicle {
+public:
+    void start() { cout &lt;&lt; "Car started with key" &lt;&lt; endl; }
+    void stop() { cout &lt;&lt; "Car stopped" &lt;&lt; endl; }
+};
 
-# Standardize using training statistics
-mu, sigma = X_train.mean(axis=0), X_train.std(axis=0)
-X_train_s = (X_train - mu) / sigma
-X_test_s = (X_test - mu) / sigma
+class Bike : public Vehicle {
+public:
+    void start() { cout &lt;&lt; "Bike started with kick" &lt;&lt; endl; }
+    void stop() { cout &lt;&lt; "Bike stopped" &lt;&lt; endl; }
+};
 
-def euclidean(a, b):
-    return np.sqrt(np.sum((a - b) ** 2))
+class Bus : public Vehicle {
+public:
+    void start() { cout &lt;&lt; "Bus started" &lt;&lt; endl; }
+    void stop() { cout &lt;&lt; "Bus stopped at the bus stop" &lt;&lt; endl; }
+};
 
-def knn_predict(X_train, y_train, x, k):
-    # indices of k nearest points
-    distances = [euclidean(x, xt) for xt in X_train]
-    nearest = np.argsort(distances)[:k]
-    votes = np.bincount(y_train[nearest], minlength=3)
-    return np.argmax(votes)
-
-def accuracy(k):
-    # majority vote
-    preds = np.array([knn_predict(X_train_s, y_train, x, k) for x in X_test_s])
-    return np.mean(preds == y_test), preds
-
-print(&quot;Name:  ()&quot;)
-print(&quot;-&quot; * 40)
-print(f&quot;Train size: {len(X_train)}, Test size: {len(X_test)}&quot;)
-
-ks = list(range(1, 16))
-accs = []
-for k in ks:
-    acc, _ = accuracy(k)
-    accs.append(acc * 100)
-    print(f&quot;k = {k:&gt;2} -&gt; accuracy = {acc * 100:.2f}%&quot;)
-
-# Choose an odd k &gt; 1 (avoids tied votes); highest accuracy, smallest k on ties
-odd_ks = [k for k in ks if k % 2 == 1 and k &gt; 1]
-best_k = max(odd_ks, key=lambda k: (accs[k - 1], -k))
-acc, preds = accuracy(best_k)
-print(f&quot;\nBest k = {best_k} with accuracy {acc * 100:.2f}%&quot;)
-
-# Confusion matrix (rows = actual, columns = predicted)
-cm = np.zeros((3, 3), dtype=int)
-for a, p in zip(y_test, preds):
-    cm[a, p] += 1
-
-print(&quot;\nConfusion matrix (rows = actual, cols = predicted):&quot;)
-print(&quot;             &quot; + &quot; &quot;.join(f&quot;{n[:6]:&gt;6}&quot; for n in iris.target_names))
-for i, row in enumerate(cm):
-    print(f&quot;{iris.target_names[i]:&lt;12} &quot; + &quot; &quot;.join(f&quot;{v:&gt;6}&quot; for v in row))
-
-# Predict a new sample
-sample = np.array([5.9, 3.0, 5.1, 1.8])
-pred = knn_predict(X_train_s, y_train, (sample - mu) / sigma, best_k)
-print(f&quot;\nNew sample {sample.tolist()} -&gt; {iris.target_names[pred]}&quot;)
-
-# Visualization
-fig, ax = plt.subplots(1, 2, figsize=(12, 4.8))
-ax[0].plot(ks, accs, marker=&#39;o&#39;)
-ax[0].axvline(best_k, color=&#39;red&#39;, linestyle=&#39;--&#39;, label=f&#39;Best k = {best_k}&#39;)
-ax[0].set_xlabel(&#39;k&#39;)
-ax[0].set_ylabel(&#39;Test accuracy (%)&#39;)
-ax[0].set_title(&#39;KNN accuracy vs k&#39;)
-ax[0].legend()
-ax[0].grid(True)
-
-for c in range(3):
-    ax[1].scatter(
-        X_train[y_train == c, 2], X_train[y_train == c, 3],
-        alpha=0.4, label=f&#39;{iris.target_names[c]} (train)&#39;
-    )
-wrong = preds != y_test
-ax[1].scatter(
-    X_test[~wrong, 2], X_test[~wrong, 3],
-    c=&#39;green&#39;, marker=&#39;*&#39;, s=130, label=&#39;Test: correct&#39;
-)
-ax[1].scatter(
-    X_test[wrong, 2], X_test[wrong, 3],
-    c=&#39;red&#39;, marker=&#39;x&#39;, s=130, label=&#39;Test: wrong&#39;
-)
-ax[1].set_xlabel(&#39;Petal length (cm)&#39;)
-ax[1].set_ylabel(&#39;Petal width (cm)&#39;)
-ax[1].set_title(f&#39;KNN predictions on Iris test set (k = {best_k})&#39;)
-ax[1].legend(fontsize=8)
-ax[1].grid(True)
-
-plt.tight_layout()
-plt.show()</code></pre>
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    Car c;
+    Bike b;
+    Bus u;
+    Vehicle* v[] = {&amp;c, &amp;b, &amp;u};
+    for (int i = 0; i &lt; 3; i++) {
+        v[i]-&gt;start();
+        v[i]-&gt;stop();
+    }
+    return 0;
+}</code></pre>
 </section>
+
+<section>
+<div class="head"><h2>Q13 - Abstract Shape Class with Pure Virtual area() (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+class Shape {
+public:
+    virtual double area() = 0;
+};
+
+class Circle : public Shape {
+    double r;
+
+public:
+    Circle(double x) { r = x; }
+    double area() { return 3.14159 * r * r; }
+};
+
+class Rectangle : public Shape {
+    double l, w;
+
+public:
+    Rectangle(double x, double y) { l = x; w = y; }
+    double area() { return l * w; }
+};
+
+class Triangle : public Shape {
+    double b, h;
+
+public:
+    Triangle(double x, double y) { b = x; h = y; }
+    double area() { return 0.5 * b * h; }
+};
+
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    Circle c(5);
+    Rectangle r(4, 7);
+    Triangle t(6, 3);
+    Shape* s[] = {&amp;c, &amp;r, &amp;t};
+    const char* n[] = {"Circle", "Rectangle", "Triangle"};
+    for (int i = 0; i &lt; 3; i++)
+        cout &lt;&lt; n[i] &lt;&lt; " area: " &lt;&lt; s[i]-&gt;area() &lt;&lt; endl;
+    return 0;
+}</code></pre>
+</section>
+
+<section>
+<div class="head"><h2>Q14 - Composition: Person Containing Address (C++)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class Address {
+    string street, city;
+    int zipCode;
+
+public:
+    void setAddress(string s, string c, int z) {
+        street = s;
+        city = c;
+        zipCode = z;
+    }
+
+    void display() {
+        cout &lt;&lt; "Address: " &lt;&lt; street &lt;&lt; ", " &lt;&lt; city &lt;&lt; " - " &lt;&lt; zipCode &lt;&lt; endl;
+    }
+};
+
+class Person {
+    string name;
+    int age;
+    Address addr;
+
+public:
+    void setPerson(string n, int a, Address ad) {
+        name = n;
+        age = a;
+        addr = ad;
+    }
+
+    void display() {
+        cout &lt;&lt; "Name: " &lt;&lt; name &lt;&lt; endl;
+        cout &lt;&lt; "Age: " &lt;&lt; age &lt;&lt; endl;
+        addr.display();
+    }
+};
+
+int main() {
+    cout &lt;&lt; "Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n\n";
+    Address a;
+    a.setAddress("Jamia Nagar", "New Delhi", 110025);
+    Person p;
+    p.setPerson("Mohammed Mohtashim Shaikh", 20, a);
+    p.display();
+    return 0;
+}</code></pre>
+</section>
+
+<section>
+<div class="head"><h2>Q15 - Runtime Polymorphism using Abstract Class (Java)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>abstract class Shape {
+    abstract void area();
+}
+
+class Circle extends Shape {
+    double r;
+    Circle(double r) { this.r = r; }
+    void area() { System.out.println("Area of Circle: " + 3.14159 * r * r); }
+}
+
+class Rectangle extends Shape {
+    double l, w;
+    Rectangle(double l, double w) { this.l = l; this.w = w; }
+    void area() { System.out.println("Area of Rectangle: " + l * w); }
+}
+
+public class Q15 {
+    public static void main(String[] args) {
+        System.out.println("Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n");
+        Shape s;
+        s = new Circle(5);
+        s.area();
+        s = new Rectangle(4, 6);
+        s.area();
+    }
+}</code></pre>
+</section>
+
+<section>
+<div class="head"><h2>Q16 - Runtime Polymorphism using Interface (Java)</h2><button class="copy" title="Copy code" aria-label="Copy code"><svg class="i-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="i-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></div>
+<pre><code>interface Animal {
+    void sound();
+}
+
+class Dog implements Animal {
+    public void sound() { System.out.println("Dog barks"); }
+}
+
+class Cat implements Animal {
+    public void sound() { System.out.println("Cat meows"); }
+}
+
+public class Q16 {
+    public static void main(String[] args) {
+        System.out.println("Name: Mohammed Mohtashim Shaikh\nRoll No: 24BCD048\n");
+        Animal a;
+        a = new Dog();
+        a.sound();
+        a = new Cat();
+        a.sound();
+    }
+}</code></pre>
+</section>
+
 <script>
 document.querySelectorAll('.copy').forEach(function(btn){
   btn.addEventListener('click',function(){
@@ -860,3 +766,6 @@ document.querySelectorAll('.copy').forEach(function(btn){
 </script>
 </body>
 </html>
+```[cite: 1, 2]
+
+All 16 sections from `oop.cpp` (Q1–Q14 in C++ and Q15–Q16 in Java) are now placed into the dark-mode template with HTML-escaped `<code>` blocks and working copy buttons[cite: 1, 2].
